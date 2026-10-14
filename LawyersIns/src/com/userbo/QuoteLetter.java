@@ -79,6 +79,12 @@ public class QuoteLetter {
 			
 			attachments.add(outFile);
 			
+			String cowbellQuoteLetter = null;
+			if(ctx.get("CowbellQuoteLetter_" + ctx.get("QuoteNumber").toString()) != null && !"".equals(ctx.get("CowbellQuoteLetter_" + ctx.get("QuoteNumber").toString()).toString()) && !ctx.get("CowbellQuoteLetter_" + ctx.get("QuoteNumber").toString()).toString().isEmpty()) {
+				cowbellQuoteLetter = ctx.get("CowbellQuoteLetter_" + ctx.get("QuoteNumber").toString()).toString();
+				attachments.add(cowbellQuoteLetter);
+			}
+			
 			
 			//Asked tyo remove by client JIRA ID PA-1191
 			/*if("NJ".equals(ctx.get("StateCode").toString()))
@@ -212,14 +218,16 @@ public class QuoteLetter {
 				throw e;
 
 			}
-			logger.debug("Document is uploaded successfully "
-					+ documentUploaded);
+			logger.debug("Document is uploaded successfully " + documentUploaded);
 			if (documentUploaded) {
 			 RuleUtils.executeRule(ctx,"LawyersRule.AssignCreatedByAndCreatedTimeStamp");
 				new DocumentManagment().insertInDocumentArchive(ctx);
 				//
 				// boolean isMailToInsured = new LawyersValidationUtils()
 				// .isMailSendToInsured(ctx);
+				
+				if (uploadCowbellLetter(ctx, cowbellQuoteLetter)) {
+				
 
 				String dstId = "";
 				// Do not send quote letter mail to insured if sub producer code exist
@@ -257,7 +265,12 @@ public class QuoteLetter {
 				if (isMailing != null && "Y".equals(isMailing) && !"".equals(dstId)) {
 					if(!"Y".equals(ctx.get("SendQuoteLetter"))){
 						MailSender mailSender = new MailSender();
-						mailSender.setSubject("Quotation for Lawyers Professional Liability Insurance");
+//						mailSender.setSubject("Quotation for Lawyers Professional Liability Insurance");
+						if(cowbellQuoteLetter != null && !"".equals(cowbellQuoteLetter) && !cowbellQuoteLetter.isEmpty()) {
+							mailSender.setSubject("Your Professional Liability & Cyber Insurance Quotes");
+						} else {
+							mailSender.setSubject("Your Professional Liability Insurance Quote");
+						}
 						if("N".equals(ctx.get("SendQuoteLetter")) && "Y".equals(ctx.get("SubProducerAccess"))){
 							dstId = SystemProperties.getInstance().getString("mail.admin.to.address");
 						}
@@ -278,7 +291,7 @@ public class QuoteLetter {
 						mailSender.setCcAdd(LawyersUtils.getFirstReviewerAgentEmailID(ctx));
 						mailSender.setContentType("text/html");
 						// mailSender.setImgPath(imgPath);
-						mailSender.setBody(generateQuoteLetterBody(ctx));
+						mailSender.setBody(generateQuoteLetterBody(ctx, cowbellQuoteLetter));
 						mailSender.setAttachments(attachments);
 						mailSender.sendMail();
 						
@@ -414,6 +427,7 @@ public class QuoteLetter {
 					// SqlResources.getSqlMapProcessor(ctx).update("SqlStmts.UserStatementpdfquoteletterupdateFirm",
 					// ctx);
 				}
+				}
 			}
 		} catch (Exception e) {
 			logger.error("Unexpected error", e);
@@ -447,6 +461,28 @@ public class QuoteLetter {
 		 * e.printStackTrace(); }
 		 */
 		// }
+	}
+	
+	public static boolean uploadCowbellLetter(IContext ctx, String cowbellQuoteLetter) throws Exception {
+		if(cowbellQuoteLetter != null && !"".equals(cowbellQuoteLetter) && !cowbellQuoteLetter.isEmpty()) {
+			boolean documentUploaded = false;
+			try {
+				logger.debug("Going to upload CowbellLetter");
+				new DocumentManagment().uploadCowbellLetter(ctx);
+				documentUploaded = true;
+			} catch (Exception e) {
+				logger.error("Unable to upload Cowbell letter", e);
+				throw e;
+	
+			}
+			logger.debug("Cowbell Document is uploaded successfully " + documentUploaded);
+			if (documentUploaded) {
+				new DocumentManagment().insertInDocumentArchive(ctx);
+			}
+			return documentUploaded;
+		} else {
+			return true;
+		}
 	}
 
 	public static void populateQuote(IContext ctx) throws Exception {
@@ -539,8 +575,7 @@ public class QuoteLetter {
 
 		boolean is9010andAbove1M2M = validation.checkIfSelectedQuote9010(ctx);
 		if (is9010andAbove1M2M) {
-			LawyersUtils.populateError(ctx, "FinalisedQuote",
-					"90/10 does not allow for limits above 1m/2m");
+			LawyersUtils.populateError(ctx, "FinalisedQuote", "90/10 does not allow for limits above 1m/2m");
 			flag = false;
 		}
 
@@ -648,8 +683,7 @@ public class QuoteLetter {
 		for (int i = 0; i < quoteList.size(); i++) {
 			Map map = (Map) quoteList.get(i);
 
-			if ((map.get("IsQuoteSelected") != null && "Y".equals(map.get(
-					"IsQuoteSelected").toString())))
+			if ((map.get("IsQuoteSelected") != null && "Y".equals(map.get("IsQuoteSelected").toString())))
 				countSelectedQuote++;
 
 			// if((map.get("IsThisOptionFinalised") != null &&
@@ -673,22 +707,19 @@ public class QuoteLetter {
 		return resourcePath;
 	}
 
-	private String generateQuoteLetterBody(IContext ctx) throws Exception {
-		Object objPoilcy = SqlResources.getSqlMapProcessor(ctx).findByKey(
-				"SqlStmts.UserStatementpdfquotelettergetPriorPolicyInfo", ctx);
+	private String generateQuoteLetterBody(IContext ctx, String cowbellQuoteLetter) throws Exception {
+		Object objPoilcy = SqlResources.getSqlMapProcessor(ctx).findByKey("SqlStmts.UserStatementpdfquotelettergetPriorPolicyInfo", ctx);
 		Map policyMap = null;
 		if (objPoilcy != null && objPoilcy instanceof Map)
 			policyMap = (Map) objPoilcy;
 
 		LawyersValidationUtils utils = new LawyersValidationUtils();
-		String encrytedPolicyKey = utils.encrypt(ctx.get("PolicyKey")
-				.toString());
+		String encrytedPolicyKey = utils.encrypt(ctx.get("PolicyKey").toString());
 		encrytedPolicyKey = URLEncoder.encode(encrytedPolicyKey,""+ StandardCharsets.UTF_8);
 		/*encrytedPolicyKey = encrytedPolicyKey.replace("=", "%3D");
 		encrytedPolicyKey = encrytedPolicyKey.replace("+", "%2B");*/
 
-		String resourcePath = SystemProperties.getInstance().getString(
-				"appl." + ctx.getProject() + ".url");
+		String resourcePath = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".url");
 
 		StringBuilder msg = new StringBuilder(4096);
 		if (policyMap != null) {
@@ -786,89 +817,194 @@ public class QuoteLetter {
 			}
 			if("3".equals(ctx.get("CompanyKey").toString()))
 			{
-				msg.append("<table border='0' style='font-size: 16px;'> ")
-						.append("<tr> ")
-						.append("<td colspan='2' align='left' valign='top'>").append(policyMap.get("CurrentDate")).append("</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2' align='right' valign='top'>Via Electronic Mail</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>").append(policyMap.get("AccountName")).append("</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>").append(policyMap.get("Address1")).append("</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>").append(policyMap.get("Address2")).append("</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>").append(policyMap.get("City")).append(", ").append(policyMap.get("StateDesc")).append(", ").append(policyMap.get("Zip")).append("</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>&nbsp;</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>&nbsp;</td>")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>Dear ").append(policyMap.get("ContactPerson")).append("</td> ")
-						.append("</tr> ")
-						.append("<tr> ")
-						.append("<td colspan='2'>&nbsp;</td> ")
-						.append("</tr>\r\n");
-				msg.append("<tr> <td colspan='2' align='justify'>Thank you for allowing Protexure Insurance Agency, Inc. the opportunity to provide a quote for your firm's consideration of lawyers Professional Liability options. </td> </tr>");
+				generateQuoteLetterIssmeBody(ctx, msg, policyMap, resourcePath, encrytedPolicyKey, cowbellQuoteLetter);
 				
-				Context newCtx=new Context();
-				newCtx.setProject(ctx.getProject());
-				newCtx.putAll(policyMap);
-
-				Map map = (Map) SqlResources.getSqlMapProcessor(newCtx).findByKey("FirmLW.findByKey", newCtx);
-				if (map != null && map.size() > 0) {
-					newCtx.put("QuoteEffectiveDate", map.get("QuoteEffectiveDate"));
-					newCtx.put("QuoteExpiryDate", map.get("QuoteExpiryDate"));
-					newCtx.put("QuoteSentDate", map.get("QuoteSentDate"));
-				}
-				
-				Object objQuoteExp = RuleUtils.executeRule(newCtx, "LawyersRule.isPEDLessFrmQED");
-				boolean flag = false;
-				if (objQuoteExp != null && objQuoteExp instanceof Boolean)
-					flag = (Boolean) objQuoteExp;
-
-				boolean flagQuoteDate = false;
-				if(flag) {
-					//Less QuoteEffectiveDate
-					Object objQuoteExpDate = RuleUtils.executeRule(newCtx, "LawyersRule.checkQuoteLatterEmailPolicyEffectiveDate");
-					if (objQuoteExpDate != null && objQuoteExpDate instanceof Boolean)
-						flagQuoteDate = (Boolean) objQuoteExpDate;
-					if(flagQuoteDate)
-						flagQuoteDate = false;
-				} else {
-					//Greater QuoteEffectiveDate
-					Object objPolciyEffDate = RuleUtils.executeRule(newCtx, "LawyersRule.isPolicyEffDate5Days");
-					if (objPolciyEffDate != null && objPolciyEffDate instanceof Boolean)
-						flagQuoteDate = (Boolean) objPolciyEffDate;
-					
-					if(flagQuoteDate)
-						flagQuoteDate = isQuoteEffDateGreater5DaysLess29DaysFrmPED(newCtx, newCtx.get("PolicyEffectiveDate").toString(), newCtx.get("QuoteSentDate").toString());
-					
-				}
-
-				if (!flagQuoteDate){
-					msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Attached, you will find a comprehensive proposal with terms and conditions offered for your firm's upcoming annual Professional Liability policy.</td> </tr>");
-					msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'>To finalize your coverage electronically please follow the link below:  </td> </tr>");
-					msg.append("<tr> <td colspan='2' align='justify'><a href=").append(resourcePath).append("/signandpay.jsp?PolicyKey=").append(encrytedPolicyKey).append(">Finalize Your Coverage</a> </td> </tr>");
-				} else {
-					msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Please sign and return both the quote letter and application documents attached.</td> </tr>");
-				}
-				
-				msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'>This link is specifically for your account, you will be able to securely review and sign your application. Once coverage has been accepted, you will have the opportunity to continue with your payment option. </td> </tr>");
-				msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'> Protexure Insurance Agency, Inc. is a full-service insurance agency specializing in the insurance needs of solo attorneys and small law firms. Our agency is built on establishing long-term relationships with our clients and providing comprehensive professional liability insurance solutions in a timely fashion. We look forward to continuing our business relationship. </td> </tr>");
-				msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>To bind coverage, please follow the instructions on the quote acceptance page.</td> </tr> <tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>If you have any additional questions, please contact us at our toll-free number 877-569-4111 and one of our licensed Professional Liability Specialists will be happy to assist you.</td> </tr> <tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='left'>Regards,</td> </tr> <tr> <td colspan='2' align='left'>The Protexure Lawyers Team</td> </tr> <tr> <td align='left'>PO Box 773197</td> <td align='right'>(877) 569-4111<b> / T</b></td> </tr> <tr> <td align='left'>Detroit, Michigan 48277-3197</td> <td align='right'>(440) 333-3214<b> / F</b></td> </tr> <tr> <td align='left'> </td> <td align='right'>LAW.MAIL@PROTEXURE.COM<b> / E</b></td> </tr> <tr> <td colspan='2' align='right'>PROTEXURELAWYERS.COM<b> / W</b></td> </tr> </table>");
+//				msg.append("<table border='0' style='font-size: 16px;'> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2' align='left' valign='top'>").append(policyMap.get("CurrentDate")).append("</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2' align='right' valign='top'>Via Electronic Mail</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>").append(policyMap.get("AccountName")).append("</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>").append(policyMap.get("Address1")).append("</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>").append(policyMap.get("Address2")).append("</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>").append(policyMap.get("City")).append(", ").append(policyMap.get("StateDesc")).append(", ").append(policyMap.get("Zip")).append("</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>&nbsp;</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>&nbsp;</td>")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>Dear ").append(policyMap.get("ContactPerson")).append("</td> ")
+//						.append("</tr> ")
+//						.append("<tr> ")
+//						.append("<td colspan='2'>&nbsp;</td> ")
+//						.append("</tr>\r\n");
+//				msg.append("<tr> <td colspan='2' align='justify'>Thank you for allowing Protexure Insurance Agency, Inc. the opportunity to provide a quote for your firm's consideration of lawyers Professional Liability options. </td> </tr>");
+//				
+//				Context newCtx=new Context();
+//				newCtx.setProject(ctx.getProject());
+//				newCtx.putAll(policyMap);
+//
+//				Map map = (Map) SqlResources.getSqlMapProcessor(newCtx).findByKey("FirmLW.findByKey", newCtx);
+//				if (map != null && map.size() > 0) {
+//					newCtx.put("QuoteEffectiveDate", map.get("QuoteEffectiveDate"));
+//					newCtx.put("QuoteExpiryDate", map.get("QuoteExpiryDate"));
+//					newCtx.put("QuoteSentDate", map.get("QuoteSentDate"));
+//				}
+//				
+//				Object objQuoteExp = RuleUtils.executeRule(newCtx, "LawyersRule.isPEDLessFrmQED");
+//				boolean flag = false;
+//				if (objQuoteExp != null && objQuoteExp instanceof Boolean)
+//					flag = (Boolean) objQuoteExp;
+//
+//				boolean flagQuoteDate = false;
+//				if(flag) {
+//					//Less QuoteEffectiveDate
+//					Object objQuoteExpDate = RuleUtils.executeRule(newCtx, "LawyersRule.checkQuoteLatterEmailPolicyEffectiveDate");
+//					if (objQuoteExpDate != null && objQuoteExpDate instanceof Boolean)
+//						flagQuoteDate = (Boolean) objQuoteExpDate;
+//					if(flagQuoteDate)
+//						flagQuoteDate = false;
+//				} else {
+//					//Greater QuoteEffectiveDate
+//					Object objPolciyEffDate = RuleUtils.executeRule(newCtx, "LawyersRule.isPolicyEffDate5Days");
+//					if (objPolciyEffDate != null && objPolciyEffDate instanceof Boolean)
+//						flagQuoteDate = (Boolean) objPolciyEffDate;
+//					
+//					if(flagQuoteDate)
+//						flagQuoteDate = isQuoteEffDateGreater5DaysLess29DaysFrmPED(newCtx, newCtx.get("PolicyEffectiveDate").toString(), newCtx.get("QuoteSentDate").toString());
+//					
+//				}
+//
+//				if (!flagQuoteDate){
+//					msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Attached, you will find a comprehensive proposal with terms and conditions offered for your firm's upcoming annual Professional Liability policy.</td> </tr>");
+//					msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'>To finalize your coverage electronically please follow the link below:  </td> </tr>");
+//					msg.append("<tr> <td colspan='2' align='justify'><a href=").append(resourcePath).append("/signandpay.jsp?PolicyKey=").append(encrytedPolicyKey).append(">Finalize Your Coverage</a> </td> </tr>");
+//				} else {
+//					msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Please sign and return both the quote letter and application documents attached.</td> </tr>");
+//				}
+//				
+//				msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'>This link is specifically for your account, you will be able to securely review and sign your application. Once coverage has been accepted, you will have the opportunity to continue with your payment option. </td> </tr>");
+//				msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'> Protexure Insurance Agency, Inc. is a full-service insurance agency specializing in the insurance needs of solo attorneys and small law firms. Our agency is built on establishing long-term relationships with our clients and providing comprehensive professional liability insurance solutions in a timely fashion. We look forward to continuing our business relationship. </td> </tr>");
+//				msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>To bind coverage, please follow the instructions on the quote acceptance page.</td> </tr> <tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>If you have any additional questions, please contact us at our toll-free number 877-569-4111 and one of our licensed Professional Liability Specialists will be happy to assist you.</td> </tr> <tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='left'>Regards,</td> </tr> <tr> <td colspan='2' align='left'>The Protexure Lawyers Team</td> </tr> <tr> <td align='left'>PO Box 773197</td> <td align='right'>(877) 569-4111<b> / T</b></td> </tr> <tr> <td align='left'>Detroit, Michigan 48277-3197</td> <td align='right'>(440) 333-3214<b> / F</b></td> </tr> <tr> <td align='left'> </td> <td align='right'>LAW.MAIL@PROTEXURE.COM<b> / E</b></td> </tr> <tr> <td colspan='2' align='right'>PROTEXURELAWYERS.COM<b> / W</b></td> </tr> </table>");
 			}
 
 		}
 
+		return msg.toString();
+	}
+	
+	private String generateQuoteLetterIssmeBody(IContext ctx, StringBuilder msg, Map policyMap, String resourcePath, String encrytedPolicyKey, String cowbellQuoteLetter) throws Exception {
+		
+		msg.append("<table border='0' style='font-size: 16px;'> ")
+				.append("<tr> ")
+				.append("<td colspan='2' align='left' valign='top'>").append(policyMap.get("CurrentDate")).append("</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>").append(policyMap.get("AccountName")).append("</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>").append(policyMap.get("Address1")).append("</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>").append(policyMap.get("Address2")).append("</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>").append(policyMap.get("City")).append(", ").append(policyMap.get("StateDesc")).append(", ").append(policyMap.get("Zip")).append("</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>&nbsp;</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>&nbsp;</td>")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>Dear ").append(policyMap.get("ContactPerson")).append("</td> ")
+				.append("</tr> ")
+				.append("<tr> ")
+				.append("<td colspan='2'>&nbsp;</td> ")
+				.append("</tr>\r\n");
+		
+		if(cowbellQuoteLetter != null && !"".equals(cowbellQuoteLetter) && !cowbellQuoteLetter.isEmpty()) {
+			msg.append("<tr> <td colspan='2' align='justify'>Attached are your proposals for Lawyers Professional Liability Insurance and Cyber Insurance for your review. </td> </tr>");
+		} else {
+			msg.append("<tr> <td colspan='2' align='justify'>Attached are your proposals for <b>Lawyers Professional Liability Insurance</b> for your review. </td> </tr>");
+		}
+		
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'><b>Professional Liability Insurance</b> </td> </tr>");
+		
+		Context newCtx=new Context();
+		newCtx.setProject(ctx.getProject());
+		newCtx.putAll(policyMap);
+
+		Map map = (Map) SqlResources.getSqlMapProcessor(newCtx).findByKey("FirmLW.findByKey", newCtx);
+		if (map != null && map.size() > 0) {
+			newCtx.put("QuoteEffectiveDate", map.get("QuoteEffectiveDate"));
+			newCtx.put("QuoteExpiryDate", map.get("QuoteExpiryDate"));
+			newCtx.put("QuoteSentDate", map.get("QuoteSentDate"));
+		}
+		
+		Object objQuoteExp = RuleUtils.executeRule(newCtx, "LawyersRule.isPEDLessFrmQED");
+		boolean flag = false;
+		if (objQuoteExp != null && objQuoteExp instanceof Boolean)
+			flag = (Boolean) objQuoteExp;
+
+		boolean flagQuoteDate = false;
+		if(flag) {
+			//Less QuoteEffectiveDate
+			Object objQuoteExpDate = RuleUtils.executeRule(newCtx, "LawyersRule.checkQuoteLatterEmailPolicyEffectiveDate");
+			if (objQuoteExpDate != null && objQuoteExpDate instanceof Boolean)
+				flagQuoteDate = (Boolean) objQuoteExpDate;
+			if(flagQuoteDate)
+				flagQuoteDate = false;
+		} else {
+			//Greater QuoteEffectiveDate
+			Object objPolciyEffDate = RuleUtils.executeRule(newCtx, "LawyersRule.isPolicyEffDate5Days");
+			if (objPolciyEffDate != null && objPolciyEffDate instanceof Boolean)
+				flagQuoteDate = (Boolean) objPolciyEffDate;
+			
+			if(flagQuoteDate)
+				flagQuoteDate = isQuoteEffDateGreater5DaysLess29DaysFrmPED(newCtx, newCtx.get("PolicyEffectiveDate").toString(), newCtx.get("QuoteSentDate").toString());
+			
+		}
+
+		if (!flagQuoteDate){
+			msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>To accept and bind your <b>Professional Liability</b> coverage electronically, please use the secure link below:</td> </tr>");
+//			msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'><b>Finalize Your Professional Liability Coverage</b> </td> </tr>");
+			msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr><tr> <td colspan='2' align='justify'><a href=").append(resourcePath).append("/signandpay.jsp?PolicyKey=").append(encrytedPolicyKey).append("><b>Finalize Your Professional Liability Coverage</b></a> </td> </tr>");
+		} else {
+			msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Please sign and return both the quote letter and application documents attached.</td> </tr>");
+		}
+		
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>This personalized link allows you to securely review your application, complete the required electronic signatures, and select your payment option. </td> </tr>");
+		
+		if(cowbellQuoteLetter != null && !"".equals(cowbellQuoteLetter) && !cowbellQuoteLetter.isEmpty()) {
+			msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'><b>Cyber Insurance</b> </td> </tr>");
+			msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Your proposal also includes a separate Cyber Insurance quote for your consideration. If you would like to bind Cyber coverage or discuss additional limit options, please contact your Account Executive. They will be happy to review the available options and assist you with the binding process.</td> </tr>");
+		}
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>At <b>Protexure Insurance</b>, we specialize in insurance solutions for small and mid-sized law firms. Our focus is on providing responsive service, knowledgeable guidance, and comprehensive professional liability and cyber insurance solutions that help protect your practice. </td> </tr>");
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>If you have any questions about your proposal or need assistance with the binding process, please contact your Account Executive or call us at <b>630.799.2000</b>. We're happy to help.</td> </tr>");
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='justify'>Thank you for allowing Protexure the opportunity to provide insurance options for your firm. We appreciate the opportunity to earn your business.</td> </tr>");
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='left'>Kind regards,</td> </tr>");
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='left'>The Protexure Team</td> </tr>");
+		msg.append("<tr> <td colspan='2'>&nbsp;</td> </tr> <tr> <td colspan='2' align='left'>Protexure Insurance</td> </tr>");
+		msg.append("<tr> <td colspan='2' align='left'>4200 Commerce Ct, Suite 102, Lisle IL, 60532</td> </tr>");
+		msg.append("<tr> <td colspan='2' align='left'>Ph: 630.799.2000  E. team@protexure.com  F: 440.330.3214</td> </tr>");
+		msg.append("<tr> <td colspan='2' align='left'>ProtexureInsurance.com</td> </tr>");
+		msg.append("<tr> <td colspan='2' align='left'>Check Remittance:  PO Box 773197, Detroit, MI 48277-3197</td> </tr> </table>");
+		
+		
 		return msg.toString();
 	}
 
@@ -957,7 +1093,6 @@ public class QuoteLetter {
 				new DocumentManagment().uploadQuickQuoteLetter(ctx);
 			} catch (Exception e) {
 				logger.error("Unexpected error", e);
-				throw e;
 			}
 
 			MailSender mailSender = new MailSender();
@@ -1262,7 +1397,7 @@ public class QuoteLetter {
 	    	}
 
 		} catch (Exception e) {
-		    logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 		return false;
 

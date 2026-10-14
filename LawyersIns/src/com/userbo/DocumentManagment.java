@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletOutputStream;
@@ -28,7 +27,6 @@ import com.fop.DownloadPDF;
 import com.fop.XML2PDF;
 import com.formgenerator.DownloadForm;
 import com.mail.MailSender;
-import com.manage.docmanagement.DocManagementUtil;
 import com.manage.esign.EsignUtil;
 import com.manage.managecomponent.components.SetParametersForStoredProcedures;
 import com.manage.managemetadata.functions.commonfunctions.RuleUtils;
@@ -36,6 +34,7 @@ import com.ormapping.ibatis.SqlResources;
 import com.util.Constants;
 import com.util.Context;
 import com.util.DocumentGenerationBO;
+import com.util.FileSystemDocumentStorage;
 import com.util.HtmlConstants;
 import com.util.IContext;
 import com.util.IOUtils;
@@ -55,12 +54,13 @@ public class DocumentManagment {
 	private static final String DOCUMENT_STORAGE_REFERENCE = "DocumentStorageReference";
 	private static final String UPLOAD_SUCCESS = "File added successfully!";
 
-	private String uploadToDocumentStorage(IContext ctx, String docLibPathName,
-			String folderName, String baseDir, String docName, String sourceFile,
-			String userName, String password, String domain, String storageUrl) throws Exception {
+	private String uploadToDocumentStorage(IContext ctx, String folderName,
+			String docName, String sourceFile) throws Exception {
 		ctx.remove(DOCUMENT_STORAGE_REFERENCE);
-		String reference = new DocManagementUtil().uploadDocToSharePoint(docLibPathName,
-				folderName, baseDir, docName, sourceFile, userName, password, domain, storageUrl);
+		// Legacy: new DocManagementUtil().uploadDocToSharePoint(...);
+		String reference = FileSystemDocumentStorage.upload(folderName,
+				SystemProperties.getInstance().getString("document.storage.directory"),
+				docName, sourceFile);
 		ctx.put(DOCUMENT_STORAGE_REFERENCE, reference);
 		return UPLOAD_SUCCESS;
 	}
@@ -70,11 +70,10 @@ public class DocumentManagment {
 		ctx.remove(DOCUMENT_STORAGE_REFERENCE);
 		if (reference == null)
 			throw new Exception("Document storage reference is missing.");
-		try {
-			return UUID.fromString(reference.toString()).toString();
-		} catch (IllegalArgumentException ex) {
-			throw new Exception("Document storage reference is invalid.", ex);
-		}
+		String value = reference.toString();
+		if (!value.startsWith("enc:v1:"))
+			throw new Exception("Document storage reference is invalid.");
+		return value;
 	}
 
 	public void processDocument(IContext ctx) throws Exception {
@@ -361,17 +360,12 @@ public class DocumentManagment {
 
 	public String uploadDocument(IContext ctx, String url) throws Exception {
 		
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir =  getSharePointBaseDirectory();
 		/*String isBrokerPolicy=ctx.get("isBrokerPolicy")!=null?ctx.get("isBrokerPolicy").toString():"N";
 		String isBrokerageDocument=ctx.get("isBrokerageDocument")!=null?ctx.get("isBrokerageDocument").toString():"N";
 		if("Y".equals(isBrokerPolicy) || "Y".equals(isBrokerageDocument))
 			baseDir=getSharePointBaseDirectoryBrokerage();
 		else
 			baseDir=getSharePointBaseDirectory();*/
-		String spUrl = getSharePointURL();
 
 		byte[] docContent = new EsignUtil().getDocument(url);
 
@@ -386,7 +380,6 @@ public class DocumentManagment {
 				+ ctx.get("UploadedTime").toString() + "." + fileExt;
 		DocFileName = DocFileName.replace(" ", "").replace(":", "").replace(
 				"-", "");
-		String docLibPathName = spUrl + baseDir;
 		String folderName = ctx.get("QuoteNumber").toString();
 
 		// String userName = "sanjayr";
@@ -398,19 +391,13 @@ public class DocumentManagment {
 		//		folderName, baseDir, DocFileName, docContent, userName,
 		//		password, domain);
 		//Raghu
-		return uploadToDocumentStorage(ctx, docLibPathName,
-		folderName, baseDir, DocFileName, url, userName,
-		password, domain, spUrl);
+		return uploadToDocumentStorage(ctx, folderName, DocFileName, url);
 		
 	}
 
 	public void downloadDocument(IContext ctx, HttpServletRequest req,
 			HttpServletResponse res) throws Exception {
-
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir = getSharePointBaseDirectory();
+		String baseDir = SystemProperties.getInstance().getString("document.storage.directory");
 		/*String isBrokerPolicy=ctx.get("isBrokerPolicy")!=null?ctx.get("isBrokerPolicy").toString():"N";
 		String isBrokerageDocument=ctx.get("isBrokerageDocument")!=null?ctx.get("isBrokerageDocument").toString():"N";
 		if("Y".equals(isBrokerPolicy) || "Y".equals(isBrokerageDocument))
@@ -427,27 +414,47 @@ public class DocumentManagment {
 
 		String folderName = ctx.get("QuoteNumber") == null
 				? null : ctx.get("QuoteNumber").toString();
-		byte[] barr = new DocManagementUtil().downloadDocFromSharePoint(docUrl,
-				userName, password, domain, baseDir, folderName);
-
-		if (barr == null || barr.length == 0)
-			throw new Exception("No document content returned from SharePoint for " + docUrl);
-
-		ServletOutputStream outputStream = null;
-		ByteArrayOutputStream bout = null;
-		try {
-			outputStream = res.getOutputStream();
-			bout = new ByteArrayOutputStream();
-			bout.write(barr);
-			bout.writeTo(outputStream);
-
+		try (ServletOutputStream outputStream = res.getOutputStream()) {
+			long bytes = FileSystemDocumentStorage.downloadTo(docUrl, baseDir,
+					folderName, outputStream);
+			if (bytes == 0)
+				throw new Exception("No document content returned from storage for " + docUrl);
 			outputStream.flush();
-		} finally {
-			if (bout != null)
-				bout.close();
-			if (outputStream != null)
-				outputStream.close();
 		}
+	}
+	
+	public void uploadCowbellLetter(IContext ctx) throws Exception {
+
+		String htmlDir = SystemProperties.getInstance().getString("appl.home.dir");
+		String outFile = htmlDir + "data//CowbellQuoteLetter_"+ ctx.get("QuoteNumber").toString() + ".pdf";
+
+		// Uploading Quote letter
+		LawyersUtils.populateLastUpdateTimeStamp(ctx);
+		String result = new DocumentManagment().uploadDocument(ctx, outFile);
+//		String result = "true";
+		String DocFileName = outFile.substring(outFile.lastIndexOf("//") + 2, outFile.length());
+		if (result != null) {
+			// ctx.put("DocTitle", DocFileName);
+
+			int index = DocFileName.indexOf(".");
+			String fileName1 = DocFileName.substring(0, index);
+			ctx.put("DocTitle", fileName1);
+
+			String fileExt = DocFileName.substring(index + 1, DocFileName.length());
+			DocFileName = fileName1 + "_" + ctx.get("UploadedTime").toString() + "." + fileExt;
+			DocFileName = DocFileName.replace(" ", "").replace(":", "").replace("-", "");
+
+			ctx.put("Comment", "");
+			ctx.put("DocFileName", DocFileName);
+
+			ctx.put("UploadedType", "Auto");
+
+			ctx.put("DocType", "CBL");
+
+			setUrl(ctx, DocFileName, "DocUrl");
+			
+		}
+		// End uploading Quote letter
 	}
 
 	public void uploadQuoteLetter(IContext ctx) throws Exception {
@@ -595,16 +602,9 @@ public class DocumentManagment {
 	        stream.close();
 	    }
 
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir = getSharePointBaseDirectory();
-		String spUrl = getSharePointURL();
-
 		String docName = "Signed_Form_" + ctx.get("QuoteNumber").toString()
 				+ "_" + ctx.get("UploadedTime").toString() + ".pdf";
 		docName = docName.replace(" ", "").replace(":", "").replace("-", "");
-		String docLibPathName = spUrl + baseDir;
 		String folderName = ctx.get("QuoteNumber").toString();
 
 		// String userName = "sanjayr";
@@ -617,9 +617,7 @@ public class DocumentManagment {
 		domain);*/
 
 		//Raghu
-		return uploadToDocumentStorage(ctx, docLibPathName,
-				folderName, baseDir, docName, outFile, userName,
-				password, domain, spUrl);
+		return uploadToDocumentStorage(ctx, folderName, docName, outFile);
 
 	}
 	  
@@ -680,31 +678,25 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 		SqlResources.getSqlMapProcessor(ctx).insert("BrokerageDocumentLW.insert", ctx);
 	}
 	public String getSharePointURL() throws Exception {
-
 		return "/";
 	}
 
 	public String getUserName() throws Exception {
-
 		return "";
 	}
 
 	public String getUserPassword() throws Exception {
-
 		return "";
 	}
 
 	public String getDomainName() throws Exception {
-
 		return "";
 	}
 
 	public String getSharePointBaseDirectory() throws Exception {
-
 		return SystemProperties.getInstance().getString("document.storage.directory");
 	}
 	public String getSharePointBaseDirectoryBrokerage() throws Exception {
-
 		return SystemProperties.getInstance().getString("document.storage.brokerage.directory");
 	}
 	/*
@@ -848,6 +840,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 				new DownloadForm().generateForm((Context)ctx, listFormID, out, baseUrl, uriResolver);			
 				
 				LawyersUtils.populateLastUpdateTimeStamp(ctx);
+				out.flush();
 				String result = uploadFormDocument(ctx);
 				logger.debug("Result from uploadFormDocument(ctx) in processDocumentManagment " + result);
 				
@@ -1260,6 +1253,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 				new DownloadForm().generateForm((Context)ctx, listFormID, out, baseUrl, uriResolver);			
 				
 				LawyersUtils.populateLastUpdateTimeStamp(ctx);
+				out.flush();
 				String result = uploadFormDocument(ctx);
 				logger.debug("Result from uploadFormDocument(ctx) in processDocumentManagment " + result);
 				
@@ -1802,15 +1796,8 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 
 	public String uploadFormDocument (IContext ctx) throws Exception {
 		
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir = getSharePointBaseDirectory();
-		String url = getSharePointURL();
-		
 		String docName = "Policy Form_" + ctx.get("QuoteNumber").toString()+ "_" + ctx.get("UploadedTime").toString() + ".pdf";
 		docName = docName.replace(" ", "").replace(":", "").replace("-", "");
-		String docLibPathName = url + baseDir;
 		String folderName = ctx.get("QuoteNumber").toString();		
 		
 //		String userName = "sanjayr";
@@ -1822,9 +1809,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 		//byte[] docContent = DocManagementUtil.getBytesFromFile(new File(SystemProperties.getInstance().getString("html.basedir") + "data//Policy Form_" + ctx.get("QuoteNumber").toString() + ".pdf"));
 		//return new DocManagementUtil().uploadDocToSharePoint(docLibPathName, folderName, baseDir, docName, docContent, userName, password, domain);
 		//Raghu
-		return uploadToDocumentStorage(ctx, docLibPathName,
-				folderName, baseDir, docName, outFile, userName,
-				password, domain, url);
+		return uploadToDocumentStorage(ctx, folderName, docName, outFile);
 	}
 	
 	public String uploadSignedFormDocument(IContext ctx, List attachments) throws Exception {
@@ -1853,21 +1838,11 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 	    }
 	    attachments.add(outFile);
 	    
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir = getSharePointBaseDirectory();
-		String spUrl = getSharePointURL();
-
 		String docName = "Policy_Form_" + ctx.get("QuoteNumber").toString() + "_" + ctx.get("UploadedTime").toString() + ".pdf";
 		docName = docName.replace(" ", "").replace(":", "").replace("-", "");
-		String docLibPathName = spUrl + baseDir;
 		String folderName = ctx.get("QuoteNumber").toString();		
-		String url = docLibPathName + "/" + folderName + "/" + docName;
 				
-		String result = uploadToDocumentStorage(ctx, docLibPathName,
-				folderName, baseDir, docName, outFile, userName,
-				password, domain, spUrl);
+		String result = uploadToDocumentStorage(ctx, folderName, docName, outFile);
 		logger.debug("Result from uploadFormDocument(ctx) in processDocumentManagment " + result);
 		
 		if(result != null && result.equals("File added successfully!")){		
@@ -2059,19 +2034,10 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 	}
 	
 	public void downloadDocumentOffRisk(IContext ctx) throws Exception {
-		
-		FileOutputStream outputStream = null;
-		ByteArrayOutputStream bout = null;
-		
 		try {
 			String uploaddirectorypath = SystemProperties.getInstance().getString("offriskupload.uploaddirectory");
 			String fileName = uploaddirectorypath + ctx.get("DocFileName").toString();
-			outputStream = new FileOutputStream(new File(fileName));
-			
-			String userName = getUserName();
-			String password = getUserPassword();
-			String domain = getDomainName();
-			String baseDir = getSharePointBaseDirectory();
+			String baseDir = SystemProperties.getInstance().getString("document.storage.directory");
 	
 			String docUrl = null;
 			if (ctx.get("DocUrl") != null)
@@ -2082,28 +2048,12 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 	
 			String folderName = ctx.get("QuoteNumber") == null
 					? null : ctx.get("QuoteNumber").toString();
-			byte[] barr = new DocManagementUtil().downloadDocFromSharePoint(docUrl,
-					userName, password, domain, baseDir, folderName);
-	
-			bout = new ByteArrayOutputStream();
-			bout.write(barr);
-			bout.writeTo(outputStream);
-			
-			outputStream.flush();
-			bout.close();
-			outputStream.close();
+			try (FileOutputStream outputStream = new FileOutputStream(new File(fileName))) {
+				FileSystemDocumentStorage.downloadTo(docUrl, baseDir, folderName, outputStream);
+			}
 		}catch(Exception ex){
 			logger.error("Unexpected error", ex);
 			logger.error("error in downloadDocumentOffRisk in DocumentManagement::::"+ex.getMessage());
-		}finally{
-			if(bout != null){
-				bout.close();
-				bout = null;
-			}
-			if(outputStream != null){
-				outputStream.close();
-				outputStream = null;
-			}
 		}
 		
 
@@ -2344,6 +2294,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 				uriResolver = (ServletContextURIResolver)ctx.get(HtmlConstants.DOCUMENTURIRESOLVER);
 			
 			new DownloadForm().processIndicationForm((Context)ctx, out, baseUrl, uriResolver);			
+			out.flush();
 			uploadIndication(ctx, outFile);
 			if(pdfFile.exists())
 				pdfFile.delete();
@@ -2498,6 +2449,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 			//new DownloadForm().testForm((Context)ctx, listFormID, outFile);
 			
 			LawyersUtils.populateLastUpdateTimeStamp(ctx);
+			out.flush();
 			String result = uploadEndorsementFormDocument(ctx, pdfFile.getName());
 			
 						
@@ -2808,12 +2760,6 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 	
 	public String uploadEndorsementFormDocument (IContext ctx, String fileName) throws Exception {
 		
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir = getSharePointBaseDirectory();
-		String url = getSharePointURL();
-		
 		//String docName = "Endorsement_Form_"+quoteNumber+"_"+formNumber+"_"+ctx.get("UploadedTime").toString() + ".pdf";
 		//byte[] docContent = DocManagementUtil.getBytesFromFile(new File(SystemProperties.getInstance().getString("html.basedir") + "data//" + fileName));
 		String outFile = SystemProperties.getInstance().getString("html.basedir") + "data//" + fileName;
@@ -2823,7 +2769,6 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 		docName = docName + "_" +ctx.get("UploadedTime").toString() + "." + docExt;
 		
 		docName = docName.replace(" ", "").replace(":", "").replace("-", "");
-		String docLibPathName = url + baseDir;
 		String folderName = ctx.get("QuoteNumber").toString();		
 		
 //		String userName = "sanjayr";
@@ -2833,9 +2778,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 		
 		//return new DocManagementUtil().uploadDocToSharePoint(docLibPathName, folderName, baseDir, docName, docContent, userName, password, domain);
 		//Raghu
-		return uploadToDocumentStorage(ctx, docLibPathName,
-				folderName, baseDir, docName, outFile, userName,
-				password, domain, url);
+		return uploadToDocumentStorage(ctx, folderName, docName, outFile);
 		
 	}
 	
@@ -3012,28 +2955,19 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 	
 	public String uploadDocumentForSharePoint(IContext ctx, String folderName, String url, String updateFile) throws Exception {
 
-		String userName = getUserName();
-		String password = getUserPassword();
-		String domain = getDomainName();
-		String baseDir = getSharePointBaseDirectory();
-		String spUrl = getSharePointURL();
-
 		byte[] docContent = new EsignUtil().getDocument(url);
 
 		File file = new File(url);
 		String docName = file.getName();
 
-		String docLibPathName = spUrl + baseDir;
-
-		return uploadToDocumentStorage(ctx, docLibPathName,
-				folderName, baseDir, docName, url, userName,
-				password, domain, spUrl);
+		return uploadToDocumentStorage(ctx, folderName, docName, url);
 
 	}
 	
 	public void setUrlForDBSave(IContext ctx, String folderName, String docName, String field)
 			throws Exception {
 		ctx.put(field, takeDocumentStorageReference(ctx));
+
 	}
 	
 	public void insertInSubproducerTable(IContext ctx) throws Exception {
@@ -3283,6 +3217,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 			//new DownloadForm().testForm((Context)ctx, listFormID, outFile);
 			
 			LawyersUtils.populateLastUpdateTimeStamp(ctx);
+			out.flush();
 			String result = docManage.uploadEndorsementFormDocument(ctx, pdfFile.getName());
 			
 			if(result == null || (result != null && !result.equals("File added successfully!") )) {
@@ -3394,6 +3329,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 			//new DownloadForm().testForm((Context)ctx, listFormID, outFile);
 			
 			LawyersUtils.populateLastUpdateTimeStamp(ctx);
+			out.flush();
 			String result = docManage.uploadEndorsementFormDocument(ctx, pdfFile.getName());
 			
 						
@@ -3994,6 +3930,7 @@ public void insertInBrokerageDocumentLW(IContext ctx) throws Exception {
 			//new DownloadForm().generateEndorsement((Context)ctx, outFile);			
 			//new DownloadForm().testForm((Context)ctx, listFormID, outFile);
 			LawyersUtils.populateLastUpdateTimeStamp(ctx);
+			out.flush();
 			String result = docManage.uploadEndorsementFormDocument(ctx, pdfFile.getName());
 
 			if (result == null || (result != null && !result.equals("File added successfully!"))) {

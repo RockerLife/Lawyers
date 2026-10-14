@@ -1902,6 +1902,19 @@
  	<field type="I" decimallength="0" seq="2881" displayname="Carrear Coverage Attorney Details Key" dropdown="N" fieldlength="2547" viewlength="0" name="CCADKey" />
  	<field type="V" decimallength="0" seq="2882" displayname="Specifi cProfessional Services" dropdown="N" fieldlength="9" viewlength="0" name="SpecificProfessionalServices" />
  	<field type="V" decimallength="0" seq="2883" displayname="Title Agency Name" dropdown="N" fieldlength="9" viewlength="0" name="TitleAgencyName" />
+ 	
+ 	<field type="V" decimallength="0" seq="2890" displayname="CowbellLogsKey" dropdown="N" fieldlength="50" viewlength="0" name="CowbellLogsKey" />
+    <field type="V" decimallength="0" seq="2900" displayname="Cowbell Type" dropdown="N" fieldlength="50" viewlength="0" name="CowbellType" />
+    <field type="V" decimallength="0" seq="2905" displayname="Cowbell Data" dropdown="N" fieldlength="50" viewlength="0" name="CowbellData" />
+    <field type="V" decimallength="0" seq="2910" displayname="Cowbell AccountId" dropdown="N" fieldlength="50" viewlength="0" name="CowbellAccountId" />
+    <field type="V" decimallength="0" seq="2915" displayname="Cowbell QuoteId" dropdown="N" fieldlength="50" viewlength="0" name="CowbellQuoteId" />
+    <field type="N" decimallength="0" seq="2920" displayname="Cowbell TotalPremium" dropdown="N" fieldlength="9" viewlength="0" name="CowbellTotalPremium" />
+    <field type="V" decimallength="0" seq="2925" displayname="Cowbell Status" dropdown="N" fieldlength="50" viewlength="0" name="CowbellStatus" />
+    <field type="V" decimallength="0" seq="2930" displayname="Cowbell Comment" dropdown="N" fieldlength="50" viewlength="0" name="CowbellComment" />
+    <field type="V" decimallength="0" seq="2931" displayname="IsHideOtherAOP" dropdown="N" fieldlength="50" viewlength="0" name="IsHideOtherAOP" />
+    
+    
+    
  	<metaobject active="Y" seq="0" persistent="Y" name="ApplInvestBySECLW">
           <propertyversion versionname="0" seq="0">
                <property searchrule="N" searchmodify="N" seq="0" propertylength="0" formdisplay="N" deleteind="N" listdisplay="N" contextfield="N" viewlength="0" isEncrypt="N" autoincrement="IDENTITY" searchfield="N" isrequired="N" keyconstraint="PRIMARY KEY" resolvedisplay="N" persistent="Y" field="ApplInvestBySECKey" />
@@ -8104,4 +8117,23 @@
                <property searchrule="N" searchmodify="N" seq="9" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="Y" resolvedisplay="N" persistent="Y" field="VersionKey" />
        	 </propertyversion>
      </metaobject>
+     
+     <!-- CowbellData  -->
+     <metaobject active="Y" seq="0" persistent="Y" name="CowbellLogs">
+		<propertyversion versionname="0" seq="0">
+				<property searchrule="N" searchmodify="N" seq="10" propertylength="0" formdisplay="N" deleteind="N" listdisplay="N" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellLogsKey" autoincrement="IDENTITY" keyconstraint="PRIMARY KEY" />
+				<property searchrule="N" searchmodify="N" seq="20" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="Y" resolvedisplay="N" persistent="Y" field="MarketableProductKey" />
+				<property searchrule="N" searchmodify="N" seq="30" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="Y" resolvedisplay="N" persistent="Y" field="PolicyKey" />
+				<property searchrule="N" searchmodify="N" seq="40" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="Y" resolvedisplay="N" persistent="Y" field="CreatedDate" />
+				<property searchrule="N" searchmodify="N" seq="50" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="Y" resolvedisplay="N" persistent="Y" field="CreatedBy" />
+				
+				<property searchrule="N" searchmodify="N" seq="60" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellType" />
+				<property searchrule="N" searchmodify="N" seq="70" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellData" />
+				<property searchrule="N" searchmodify="N" seq="80" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellAccountId" />
+				<property searchrule="N" searchmodify="N" seq="90" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellQuoteId" />
+				<property searchrule="N" searchmodify="N" seq="100" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellTotalPremium" />
+				<property searchrule="N" searchmodify="N" seq="110" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellStatus" />
+				<property searchrule="N" searchmodify="N" seq="120" propertylength="0" formdisplay="Y" deleteind="N" listdisplay="Y" contextfield="N" viewlength="0" isEncrypt="N" searchfield="N" isrequired="N" resolvedisplay="N" persistent="Y" field="CowbellComment" />
+		</propertyversion>
+		</metaobject>
    </structure>

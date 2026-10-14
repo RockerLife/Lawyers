@@ -66,7 +66,6 @@ import org.zwobble.mammoth.Result;
 import com.fop.XML2PDF;
 import com.formgenerator.DownloadForm;
 import com.mail.MailSender;
-import com.manage.docmanagement.DocManagementUtil;
 import com.manage.managecomponent.components.ComponentImpl;
 import com.manage.managecomponent.components.ComponentResources;
 import com.manage.managecomponent.components.SetParametersForStoredProcedures;
@@ -82,6 +81,7 @@ import com.util.Constants;
 import com.util.Context;
 import com.util.DateUtils;
 import com.util.DocumentGenerationBO;
+import com.util.FileSystemDocumentStorage;
 import com.util.HtmlConstants;
 import com.util.IContext;
 import com.util.InetLogger;
@@ -10358,7 +10358,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
       			insertZOHORecordsOfPotentials(ctx, zohoAccountID);
       		}
   		} catch(Exception e) {
-  			logger.error("Unexpected error", e);
+  			e.printStackTrace();
   		}
   	}
     
@@ -10371,7 +10371,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
       			insertZOHORecordsOfPotentials(ctx, zohoAccountID);
       		}
   		} catch(Exception e) {
-  			logger.error("Unexpected error", e);
+  			e.printStackTrace();
   		}
 	}
 	
@@ -10384,7 +10384,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 		}
 		catch(Exception e)
 		{
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 			logger.error("Exception occured while updateZohoToken");
 		}
 	}
@@ -10407,7 +10407,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 		}
 		catch(Exception e)
 		{
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 			logger.error("Exception occured while updateZohoToken");
 		}
 	}
@@ -10457,7 +10457,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
   				return new JSONObject(get.getResponseBodyAsString());
   			}
       	} catch(Exception e){
-      		logger.error("Unexpected error", e);
+      		e.printStackTrace();
   		}
       	return null;
 	}
@@ -10619,12 +10619,12 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 			
 			if("".equals(subProducerName)){ // For Direct
 				if(firstReviewer == null || "".equals(firstReviewer) || ownerMap.get(firstReviewer) == null) {
+					String forDirectFRRS = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.RS");
+					String forDirectFRQB = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.QB");
+					String forDirectFRJF = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.JF");
+					String forDirectFRAL = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.AL");
+					
 		    		if("2".equals(policyStatusKey)){
-	
-						String forDirectFRRS = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectrenew.firstreviewer.RS");
-//						String forDirectFRNN = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectrenew.firstreviewer.NN");
-						String forDirectFRJF = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectrenew.firstreviewer.JF");
-						String forDirectFRAL = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectrenew.firstreviewer.AL");
 	
 						if("CO#IL#NM".contains(stateCode)){
 		    				firstReviewer = forDirectFRRS;//Ryan Schwartz
@@ -10634,31 +10634,17 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 		    				firstReviewer = forDirectFRAL;//Andrea Lakatos
 		    			}
 		    		} else {
-//						String forDirectFRRS = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectrenew.firstreviewer.RS");
-						String forDirectFRQB = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.QB");
-//		    			String forDirectFRDK = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.DK");
-//						String forDirectFRSH = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.SH");
-//						String forDirectFRCC = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.CC");
-						String forDirectFRXR = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.XR");
 	
-//						if("CT#GA#FL#IL".contains(stateCode)){
-//		    				firstReviewer = forDirectFRRS;//Ryan Schwartz
-	    				if("CT#GA#FL#IL#PA#NC#KS#UT#MD#ME#NY#NH#VT#AL#AR#HI#IA#MS".contains(stateCode)){
-		    				firstReviewer = forDirectFRXR;//Xavier
-						} else if("CA#CO#IN#TX#WA#ID#AZ#MA#NJ#MN#WI#NV#OH#MO#MI#VA#TN#AK#KY#MT#ND#NM#SC#SD#WY#NE#OK#DE#DC#LA#WV#RI".contains(stateCode)){
+						if("CT#FL#GA#IL".contains(stateCode)){
+		    				firstReviewer = forDirectFRRS;//Ryan Schwartz
+						} else {
 							firstReviewer = forDirectFRQB;//Quiana
-//		    			} else if("CT#GA#FL#KS#VA#TN#UT#NC#SC#OH#IL#MO#MI#AL#AR#HI#IA#MS#NE#OK#DE#DC#LA#WV#RI".contains(stateCode)){
-//		    				firstReviewer = forDirectFRDK;//Dane
-//		    			} else if("AZ#MA#MI#NV#NC#PA#SC#DE#DC#MD#ME#NH#RI#VT".contains(stateCode)){
-//		    				firstReviewer = forDirectFRSH;//Sharon
-//		    			} else if("OH#IL#MN#MO#NJ#WI#LA#NY#WV#MI#NV#PA#NH#RI#VT".contains(stateCode)){
-//		    				firstReviewer = forDirectFRCC;//Chaz
 		    			}
 		    		}
 				}
 			} else {
-				String forSubProducerDH = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.forsubproducer.firstreviewer.DH");
-				String forSubProducerJW = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.forsubproducer.firstreviewer.JW");
+				String forSubProducerDH = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.DH");
+				String forSubProducerJW = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.JW");
 				
 				if("P0000005".equals(producerCode) || "P0000012".equals(producerCode)) {
 					if("2".equals(policyStatusKey)){
@@ -10685,7 +10671,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 			if(ownerMap.get(firstReviewer) != null){
 				ctx.put("Owner", firstReviewer);
 			} else {
-				ctx.put("Owner", "");
+				ctx.put("Owner", SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.CB"));
 			}
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 			logger.debug(dateFormat.format(date)); //2016/11/16 12:08:43
@@ -10701,7 +10687,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				updateZOHORecordsOfPotentials(accountName, zohoPotentialsID, zohoAccountID, ctx, keyList, keyValue, matchColumns, matchColumnValues, ownerMap);
 			}
 		} catch(Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}	
 	}
 
@@ -10801,7 +10787,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 			return captureZohoObject.toString();
 		} catch (JSONException e) {
 			// TODO Auto-generated catch block
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 		return "";
 	}
@@ -10852,14 +10838,14 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				}
 				
 			} catch(Exception e) {
-				logger.error("Unexpected error", e);
+				e.printStackTrace();
 			} finally {
 				post.releaseConnection();
 			}
 		}
 		catch(Exception e)
 		{
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 	}
 			
@@ -10909,14 +10895,14 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				}
 				
 			} catch(Exception e) {
-				logger.error("Unexpected error", e);
+				e.printStackTrace();
 			} finally {
 				post.releaseConnection();
 			}
 		}
 		catch(Exception e)
 		{
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 		return true;
 	}
@@ -10984,7 +10970,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 	  			}
       		}
       	} catch(Exception e){
-      		logger.error("Unexpected error", e);
+      		e.printStackTrace();
   		}
       	return copyCaptureZohoData;
 	}
@@ -11211,7 +11197,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				return zohoAccountID;
     		}
 		} catch(Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 		return "";
 	}
@@ -11308,7 +11294,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 			return captureZohoObject.toString();
 		} catch (JSONException e) {
 			// TODO Auto-generated catch block
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 		return "";
 	}
@@ -11362,14 +11348,14 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				}
 				return zohoAccountID;
 			} catch(Exception e) {
-				logger.error("Unexpected error", e);
+				e.printStackTrace();
 			} finally {
 				post.releaseConnection();
 			}
 		}
 		catch(Exception e)
 		{
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}	
 		return "";
 	}
@@ -11425,14 +11411,14 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 					int status = SqlResources.getSqlMapProcessor(ctx).update("SqlStmts.UserStatementManualBoQueriesupdateISZohoInsert", ctx);
 				}
 			} catch(Exception e) {
-				logger.error("Unexpected error", e);
+				e.printStackTrace();
 			} finally {
 				post.releaseConnection();
 			}
 		}
 		catch(Exception e)
 		{
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 		return true;
 	}
@@ -11520,7 +11506,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 						        		}
 						        		ctx.put("ProducerCode",subProducerCode);
 					        		} catch (Exception e) {
-				        				logger.error("Unexpected error", e);
+				        				e.printStackTrace();
 				        			}
 	
 //					        	} else {
@@ -11571,7 +11557,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
     			LawyersUtils.populateError(ctx, "ZohoError","Please Enter Insured Email.");
     		}
 		} catch(Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}	
 	}
 	
@@ -11621,7 +11607,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				return new JSONObject(get.getResponseBodyAsString());
 			}
     	} catch(Exception e){
-    		logger.error("Unexpected error", e);
+    		e.printStackTrace();
 		}
     	return null;
     }
@@ -11700,7 +11686,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
     			LawyersUtils.populateError(ctx, "ZohoError","Please Enter Insured Email.");
     		}
 		} catch(Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}	
 	}
     
@@ -11750,7 +11736,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 				return new JSONObject(get.getResponseBodyAsString());
 			}
     	} catch(Exception e){
-    		logger.error("Unexpected error", e);
+    		e.printStackTrace();
 		}
     	return null;
     }
@@ -11825,7 +11811,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 						        		}
 						        		ctx.put("ProducerCode",subProducerCode);
 					        		} catch (Exception e) {
-				        				logger.error("Unexpected error", e);
+				        				e.printStackTrace();
 				        			}
 					        	}
 							}
@@ -11858,7 +11844,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 	    		}
     		}
 		} catch(Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}	
 	}
     
@@ -12108,6 +12094,7 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 	}
 	public static void ImageDownld(String fileURL){
 		File filedlt = null;
+		File downloadedLogo = null;
 		FileOutputStream outputStream = null;
 		ByteArrayOutputStream bout = null;
 		
@@ -12118,16 +12105,13 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 			filedlt.delete();
 			}
 			
-			String fileName = filePath + fileURL.substring(fileURL.lastIndexOf("/") + 1, fileURL.length());
-			outputStream = new FileOutputStream(new File(fileName));
+			downloadedLogo = File.createTempFile("subproducer-logo-", ".img", new File(filePath));
+			String fileName = downloadedLogo.getAbsolutePath();
+			outputStream = new FileOutputStream(downloadedLogo);
 			
-			String userName = (new DocumentManagment()).getUserName();
-			String password = (new DocumentManagment()).getUserPassword();
-			String domain = (new DocumentManagment()).getDomainName();
-			String baseDir = (new DocumentManagment()).getSharePointBaseDirectory();
-	
-			byte[] barr = new DocManagementUtil().downloadDocFromSharePoint(fileURL,
-					userName, password, domain);
+			String baseDir = SystemProperties.getInstance().getString("document.storage.directory");
+			// Legacy: new DocManagementUtil().downloadDocFromSharePoint(...);
+			byte[] barr = FileSystemDocumentStorage.download(fileURL, baseDir, "Subproducer");
 	
 			if(barr != null){
 			bout = new ByteArrayOutputStream();
@@ -12153,8 +12137,6 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 	            logger.error("Unable to convert image", ex);
 	            logger.error("Unexpected error", ex);
 	        }
-	        filedlt=new File(fileName);
-			filedlt.delete();
 			}
 			
 		}catch(Exception e){
@@ -12171,6 +12153,9 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 				if(bout != null){
 					bout.close();
 					bout = null;
+				}
+				if(downloadedLogo != null){
+					downloadedLogo.delete();
 				}
 				filedlt=null;
 			}catch(Exception e){
@@ -16692,11 +16677,11 @@ private static void sendProtexureEstimateValidationErrorForm(Context ctx) {
 		if ("N".equals(productionEnv)){
 			emailID = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".admin.email");
 		} else {
-			String forDirectFRRS = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectrenew.firstreviewer.RS");
-			String forDirectFRQB = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.QB");
-//			String forDirectFRDK = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.DK");
-//			String forDirectFRSH = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.SH");
-//			String forDirectFRCC = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.fordirectnew.firstreviewer.CC");
+			String forDirectFRRS = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.RS");
+			String forDirectFRQB = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.QB");
+//			String forDirectFRDK = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.DK");
+//			String forDirectFRSH = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.SH");
+//			String forDirectFRCC = SystemProperties.getInstance().getString("appl.LawyersIns.zoho.firstreviewer.CC");
 
 			if(isProtexureEstimateReviewerState(PROTEXURE_ESTIMATE_REVIEWER_RS_STATES, stateCode)){
 				firstReviewer = forDirectFRRS;//Ryan Schwartz

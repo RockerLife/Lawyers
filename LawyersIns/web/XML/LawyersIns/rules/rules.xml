@@ -3281,6 +3281,12 @@
 		
 		<rule id="isQuotationExpired5Days" expression="andCondition(isEqual(:QuoteExpiryDate,:PolicyEffectiveDate),isLessThan(daysdiff(:QuoteExpiryDate,getTodaysDate()),-5));"></rule>
 		<rule id="isQuotationExpired5DaysAndInsured" expression="andCondition(isNot(isEqual(:StatusKey,6)),andCondition(call_rule(LawyersRule.isInsured),call_rule(LawyersRule.isQuotationExpired5Days)));"></rule>
+		
+		<rule id="validateCowbellQuote" expression="validateCowbellQuote(context);"/>
+		<rule id="validateCowbellQuotePDF" expression="isEqual(:CowbellQuoteResult,Sucesss);"/>
+		<rule id="validateCowbellPolicyEffDate75Days" expression="isGreaterThan(daysdiff(:PolicyEffectiveDate,getTodaysDate()),75);"></rule>
+		<rule id="IsHideOtherAOPRule" expression="if(andCondition(isEqual(:StateCode,MA),isGreaterThan(daysdiff(:PolicyEffectiveDate,getLawyersPropertyFromPropertiesFiles(appl.LawyersIns.Massachusetts.otherAOP.hidden.date)),-1))=>assign(:IsHideOtherAOP,Y)->assign(:IsHideOtherAOP,N))"/>
+
 	</ruleset>
 	<ruleset name="SecureRule">
 		<rule id="isSecurityAns1Matched" expression="isEqual(:chlng_ans1_matched,Y);" />

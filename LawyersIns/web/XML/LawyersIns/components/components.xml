@@ -493,11 +493,14 @@
 		
 		<action name="view">
 			<actionparam pre="Y" name="removeparams" paramid="removeparams" form="Y" session="Y" remove="Y" 
-			   		removeparams="WQIsLostWorkQPolicy_search,isMailSentBeyondWorkQCovrageDaysFlag,headerStatusDescUpdated,IsCCBFlag,VersionKey,CompanyKey,isBrokerPolicy,AccountID,isBrokerPolicy,AccountKey,BrokeragePolicyKey,Website,secondayContactPerson,secondaryEmail,otherPhone,Zip,Address2,Street,Address1,QQSource,workqSearch,AOP_Percentage_18,AOP_Percentage_20,AOP_Percentage_24,AOP_Percentage_27,AccountName,LicenseNumber,AccountID_search,PolicyKey,AccountKey,IsFullQuote,AccountName,StateCode,showhistorylist,PolicyNumber,AccountName_head,QuoteNumber,StatusDesc,PolicyEffectiveDate,StateDesc,ContextPremium,clearstatus,QuestionnaireId,rulepolicyid,SuggestedAnswer,
+			   		removeparams="IsHideOtherAOP,WQIsLostWorkQPolicy_search,isMailSentBeyondWorkQCovrageDaysFlag,headerStatusDescUpdated,IsCCBFlag,VersionKey,CompanyKey,isBrokerPolicy,AccountID,isBrokerPolicy,AccountKey,BrokeragePolicyKey,Website,secondayContactPerson,secondaryEmail,otherPhone,Zip,Address2,Street,Address1,QQSource,workqSearch,AOP_Percentage_18,AOP_Percentage_20,AOP_Percentage_24,AOP_Percentage_27,AccountName,LicenseNumber,AccountID_search,PolicyKey,AccountKey,IsFullQuote,AccountName,StateCode,showhistorylist,PolicyNumber,AccountName_head,QuoteNumber,StatusDesc,PolicyEffectiveDate,StateDesc,ContextPremium,clearstatus,QuestionnaireId,rulepolicyid,SuggestedAnswer,
 			   		clearstatuscount,UWFlagCount,clearstatuscount,isPricingApproved,unClearedFLagCount,isAppCompleted,isNewApp,IsIndicationSaved,NumberOfLawyers,countyChanged,cityChanged,AccountNamesearch,WQEmailSearch,WQStateCode_search,WQStatusKey_search,WQPolicyEffectiveDate_search,WQQuoteNumberSearch,WQPolicyNumberSearch,WQIsRenewed_search,WQNumberOfDays_search,WQPolicyEffectiveDate_searchTo,WQCompany_search,
 			   		isCannibSuppFlow,completedPageCommemnt,IsSubProducerFlow,SubProducerAccess,aoplist_list_2,PredecessorSupplement_list_01,FeeSuitData_list_01,WTPData_list_01,FeeSuitData_list_01s,AOPRELWData_list_01,LargestTrust_list_01,searchListAction,recordsperpage,pagenumber,IsQuickQuotePage,isLostworkq,AccountNameSearch,AccountNumberSearch,AccountEmailSearch,PolicyEffectiveMonthYear,WorkPhoneSearch,WorkPhone,MergeStateCode,AccountEmail,ProducerCode,PolicyEffectiveDate,
 			   		BRAccountNameSearch,BRStateCode_search,BRStatusKey_search,BRPolicyEffectiveDate_search,BRPolicyEffectiveDate_searchTo,BRPolicyNumberSearch,isBridgeApp">
 			   	</actionparam>
+			
+			<actionparam pre="Y" paramid="CowbellQuoteResult" name="CowbellQuoteResult" form="Y" session="Y" remove="Y" ></actionparam>
+			<actionparam pre="Y" paramid="CowbellAccessToken" name="CowbellAccessToken" form="Y" session="Y" remove="Y" ></actionparam>
 			
 			<actionparam form="Y" paramid="AccountEmail" name="AccountEmail" pre="Y" session="Y" ></actionparam>
 			<actionparam pre="Y" paramid="User" name="User" form="Y" session="Y"></actionparam>
@@ -1473,12 +1476,17 @@
 	
 	<component name="list" metaobject="FirmLW;Status;Account;Address;" seq="">
     	<action name="view">
+    		
+			<actionparam pre="Y" paramid="CowbellQuoteResult" name="CowbellQuoteResult" form="Y" session="Y" remove="Y" ></actionparam>
+			<actionparam pre="Y" paramid="CowbellAccessToken" name="CowbellAccessToken" form="Y" session="Y" remove="Y" ></actionparam>
+			
 	    	<actionparam pre="Y" name="removeparams" paramid="removeparams" form="Y" session="Y" remove="Y" 
-	    		removeparams="isBridgeApp,headerStatusDescUpdated,IsCCBFlag,BrokeragePolicyKey,QQSource,AOP_Percentage_18,AOP_Percentage_20,AOP_Percentage_24,AOP_Percentage_27,PolicyKey,AccountKey,IsFullQuote,completedPageCommemnt,
+	    		removeparams="IsHideOtherAOP,isBridgeApp,headerStatusDescUpdated,IsCCBFlag,BrokeragePolicyKey,QQSource,AOP_Percentage_18,AOP_Percentage_20,AOP_Percentage_24,AOP_Percentage_27,PolicyKey,AccountKey,IsFullQuote,completedPageCommemnt,
 	    			AccountName,StateCode,StatusDesc,StatusKey,UWFlagCount,unClearedFLagCount,isNewApp,isAppCompleted,showUnderwriterLink,countyChanged,
 	    			isCannibSuppFlow,cityChanged,SubProducerAccess,aoplist_list_2,PredecessorSupplement_list_01,FeeSuitData_list_01,WTPData_list_01,FeeSuitData_list_01s,AOPRELWData_list_01,LargestTrust_list_01" >
 	    	</actionparam>
 	    	<actionparam pre="Y" paramid="loggingMethod" name="loggingMethod" form="Y" val="list page"></actionparam>
+	    	<actionparam pre="Y" paramid="IsHideOtherAOP" name="IsHideOtherAOP" remove="Y" session="Y"></actionparam>
 	    	<workflow name="view" seq="0" eval="LawyersRule.isNotComingFromWorkqSearch">
 	    		<bo executionsequence="1" method="lawyerLoggingStart"  name="lawyerLoggingStart" obj="com.userbo.LawyersUtils"></bo>
 	    		<bo eval="LawyersRule.isWorkqBucketSearch" executionsequence="10" name="setRecordsListPre"  method="setRecordsListPre" obj="com.userbo.LawyersUtils" />
@@ -1950,7 +1958,8 @@
 
     	<action name="downloadpdf">
     		<actionparam viewparam="Y" name="AppCreatedDate" paramid="AppCreatedDate" form="Y" />
-    		<actionparam  eval="LawyersRule.ApplicationDocumentRule" pre="Y" paramid="newfiling" name="newfiling" form="Y"/>	
+    		<actionparam  eval="LawyersRule.ApplicationDocumentRule" pre="Y" paramid="newfiling" name="newfiling" form="Y"/>
+    		<actionparam pre="Y" paramid="IsHideOtherAOP" name="IsHideOtherAOP" form="Y" session="Y" eval="LawyersRule.IsHideOtherAOPRule"/>	
 			<workflow name="downloadpdf1" seq="0" eval="LawyersRule.isNotBridgeApp">
                 
                 <function  parameters="context" name="fetchDataForApplicationPDF" functionid="fetchDataForApplicationPDF" executionsequence="0"/>
@@ -6362,7 +6371,7 @@
      			<databaseoperation executionsequence="27" metaobject="TaxSuppLW" name="getTaxSuppLWFullDetails" operation="3" viewid="tax_freeform_01" sqlstmt="select VersionSequence,PolicyKey,IsApplDesignedTaxShelter,IsIRSChallenged,IsApplInvInPrivMemo,PlacementMemoDetails,IsApplSubjOfFedState from TaxSuppLW where PolicyKey = #PolicyKey# and VersionSequence = #VersionSequence#"></databaseoperation>
      			<databaseoperation executionsequence="28" metaobject="AttorneyHaveTaxWorkLW" name="getAttorneyHaveTaxWorkLWFullDetails" operation="5" viewid="attorneys_tax_list_01" sqlstmt="select AttorneyHaveTaxWorkKey,TaxAttorneyName,NumberOfYrOfTaxExp,PercentOfTimeDevoted,IsCertifiedTax,VersionSequence,PolicyKey,VersionKey from AttorneyHaveTaxWorkLW where PolicyKey = #PolicyKey# and VersionSequence = #VersionSequence#"></databaseoperation>
      			<databaseoperation executionsequence="29" metaobject="WillsTrustsEstateSuppLW" name="getWillsTrustsEstateSuppLWFullDetails" operation="3" viewid="willsEstate_freeform_01" sqlstmt="select ISNULL(beneficiaryInterestWillsTrust, '') as beneficiaryInterestWillsTrust,ISNULL(ActingAsTrustee, '') as ActingAsTrustee,ISNULL(CertifiedInvestmentDecisions, '') as CertifiedInvestmentDecisions,ISNULL(VersionSequence, '') as VersionSequence,ISNULL(PolicyKey, '') as PolicyKey,ISNULL(NumberOfEstateOver1Million, '') as NumberOfEstateOver1Million,ISNULL(NumberOfEstateOver5Million, '') as NumberOfEstateOver5Million,ISNULL(NumberOfEstateOver10Million, '') as NumberOfEstateOver10Million,ISNULL(IsAttorneyServeAsExecutorTrustee, '') as IsAttorneyServeAsExecutorTrustee,ISNULL(IsApplProvideInvestAdviceToClient, '') as IsApplProvideInvestAdviceToClient,ISNULL(IsMemCertLegalSpecialist, '') as IsMemCertLegalSpecialist,ISNULL(IsApplPolicyReviewBySecondAttorney, '') as IsApplPolicyReviewBySecondAttorney,ISNULL(IsApplTaxInConjucWithTrustWork, '') as IsApplTaxInConjucWithTrustWork,ISNULL(IsApplEmployAccountants, '') as IsApplEmployAccountants,ISNULL(IsApplEmployTaxAttorney, '') as IsApplEmployTaxAttorney,ISNULL(IsFirmNotRequireTaxAdvice, '') as IsFirmNotRequireTaxAdvice,ISNULL(IsApplObtainCertificate, '') as IsApplObtainCertificate,ISNULL(ListOfAttWithNameServicesClient, '') as ListOfAttWithNameServicesClient,ISNULL(IsApplHaveControlOverFunds, '') as IsApplHaveControlOverFunds,ISNULL(IsCounterSignatureRequired, '') as IsCounterSignatureRequired,ISNULL(IsApplAuthorizeToWithdrawFromBank, '') as IsApplAuthorizeToWithdrawFromBank,ISNULL(IsApplCarryEmployeeDishonestyCoverage, '') as IsApplCarryEmployeeDishonestyCoverage,ISNULL(inPurchaseSaleSecurities, '') as inPurchaseSaleSecurities,ISNULL(willEstatesHandledPastYear, '') as willEstatesHandledPastYear from WillsTrustsEstateSuppLW where PolicyKey = #PolicyKey# and VersionSequence = #VersionSequence#"></databaseoperation>
-     			<databaseoperation executionsequence="30" metaobject="AOPLW" name="getAOPLWFullDetails" operation="5" sqlstmt="select AOPKey,AOPDescAOPDescNew,IndicationSequence from AOPLW"></databaseoperation>
+     			<databaseoperation executionsequence="30" metaobject="AOPLW" name="getAOPLWFullDetails" operation="5" sqlstmt="select AOPKey,AOPDesc,AOPDescNew,IndicationSequence from AOPLW"></databaseoperation>
      			<databaseoperation executionsequence="31" metaobject="AreaOfPracticeRealEstateLW" name="getAreaOfPracticeRealEstateLWFullDetails" operation="5" viewid="aos_realestate_list_01" sqlstmt="select ao.AOPREDesc,a.PercentageValue,a.AOPRECommentDesc from AreaOfPracticeRealEstateLW a,AOPRELW ao where a.AOPREKey=ao.AOPREKey and a.PolicyKey=#PolicyKey# and a.VersionSequence = #VersionSequence#"></databaseoperation>
      			<databaseoperation executionsequence="32" metaobject="AOPRELW" name="getAOPRELWFullDetails" operation="5" sqlstmt="select AOPREKey,AOPREDesc,AOPREType,AOPSequence,NewAppAOPSequence from AOPRELW"></databaseoperation>
      			<databaseoperation executionsequence="33" metaobject="AreaOfLitigationForFirmLW" name="getAreaOfLitigationForFirmLWFullDetails" operation="5" viewid="aol_plaintiff_list_01" sqlstmt="select ao.AOLDesc,a.PercentageOfRevenue,dbo.getAmountFormat(a.AverageCaseSize) as AverageCaseSize,dbo.getAmountFormat(a.LargestCaseSize) as LargestCaseSize,a.AOLCommentDesc from AreaOfLitigationForFirmLW a,AOLLW ao where a.AOLKey=ao.AOLKey and a.PolicyKey=#PolicyKey# and a.VersionSequence = #VersionSequence#"></databaseoperation>
@@ -6720,7 +6729,12 @@
 					 from EstimateFormGeneralInfo where AccountName=#AccountName# and ContactPerson=#ContactPerson# and Address1=#Address1# and StateCode=#StateCode# and WorkPhone=#WorkPhone# and AccountEmail=#AccountEmail# and PolicyExpirationDatePross=#PolicyExpirationDatePross# and IsPriorActDateFull=#IsPriorActDateFull# and hasAnyFirmPersonnelReported=#hasAnyFirmPersonnelReported#  group by FormKey,AccountName,ContactPerson,Address1,StateCode,CountyDesc,City,Zip,WorkPhone,AccountEmail,AggregateLimit,OccuranceLimit,OccuranceDeductible,AggregateDeductible,IsClaimOptionType,
 					IsClaimExpensesType,IsDollarDefense,InsuranceCompanyNamePross, PolicyExpirationDatePross,ProInsPremium,IsPriorActDateFull,hasAnyFirmPersonnelReported,FirmYear,PriorActDatePross order by FormKey DESC"></databaseoperation>
     		 <databaseoperation executionsequence="732" name="getCarrearCoverageAttorneyDetails" metaobject="CarrearCoverageAttorneyDetails" operation="5" sqlstmt="select AttorneyName,AttorneyPriorActDate from CarrearCoverageAttorneyDetails where Policykey=#PolicyKey# and AttorneyPriorActDate is not null"/>
-    		</workflow>
+    		
+    		<databaseoperation executionsequence="735" metaobject="Policy" name="getInsuredCowbellData" operation="3" sqlstmt="SELECT DISTINCT ed.isFinancialEndirsement, ed.PremiumVariation, ed.TaxVariation, pt.TransactionTypeKey, p.PolicyStatusKey, pt.TransactionSequence, pc.AggregateLimit, pc.AggregateDeductible, pc.OccuranceLimit, pc.OccuranceDeductible, (case when arl.higherLimit is null then arl.lowerLimit else arl.higherLimit end) as BusinessIncomeCoverage, q.IsThisOptionFinalised, p.PolicyKey, pt.VersionSequence, p.PolicyEffectiveDate, p.PolicyNumber, ps.PolicyStatusDesc, pt.PolicyExpirationDate, pt.InvoicedPremium, pt.ProducerCode, a.AccountID, a.AccountName, a.AccountEmail, a.Website, a.SecondaryEmail, adds.Street, adds.Address1, adds.Address2, adds.City, adds.StateCode, adds.Zip, adds.Zip4, adds.WorkPhone, adds.otherPhone, adds.CountyDesc, st.StatusDesc, sc.StateDesc, fl.oldAccountId, spl.ProducerCode_McGowan, sp.NewCommission, sp.RenewalCommission, sp.IsDriect, pt.TotalPolicyTaxAmount, tt.TransactionTypeDesc, fl.IssuedDate, fl.TotalNumOfNonAttorneyStaff, fl.ContactPerson, ed.EndorsementIssuedDate, fl.YearOfFirmEstablished, (select count(PolicyKey) as NoOfEmployeesAll from AttorneyDetailsLW where PolicyKey=#PolicyKey# ) as NoOfEmployeesAll FROM  Account a INNER JOIN AccountAddress aa ON aa.AccountKey=a.AccountKey INNER JOIN Address adds ON adds.AddressKey=aa.AddressKey INNER JOIN Policy p ON p.AccountID=a.AccountID INNER JOIN FirmLW fl ON fl.PolicyKey=p.PolicyKey INNER JOIN AnnualRevenueLimits arl ON arl.seq = fl.AnnualRevenueSequence INNER JOIN PolicyTransaction pt ON pt.PolicyKey=p.PolicyKey AND pt.AccountKey=a.AccountKey INNER JOIN PolicyCoverage pc ON pt.TransactionSequence=pc.TransactionSequence INNER JOIN Quote q ON pt.TransactionSequence=q.TransactionSequence LEFT JOIN SubProducer_lku spl ON spl.ProducerCode=pt.ProducerCode LEFT JOIN SubProducer sp ON sp.ProducerCode=pt.ProducerCode INNER JOIN Status st ON st.StatusKey = pt.StatusKey INNER JOIN State sc ON sc.StateCode = adds.StateCode INNER JOIN PolicyStatus ps ON ps.PolicyStatusKey = p.PolicyStatusKey INNER JOIN TransactionType tt ON tt.TransactionTypeKey = pt.TransactionTypeKey LEFT JOIN EndorsementDetails ed ON p.PolicyKey=ed.PolicyKey and ed.TransactionSequence = pt.TransactionSequence WHERE pt.PolicyKey=#PolicyKey# order by pt.TransactionSequence asc"/>
+    		<databaseoperation executionsequence="740" metaobject="CowbellLogs" name="getCowbellQuoteData" operation="3" sqlstmt="SELECT Top 1 CowbellAccountId, CowbellQuoteId, CowbellData  FROM CowbellLogs where PolicyKey = #PolicyKey# and CowbellType='Request Quote' and CowbellStatus = #CowbellQuoteResult#"/>
+    		<databaseoperation executionsequence="745" metaobject="CowbellLogs" name="deleteInsuredCowbellData" operation="3" sqlstmt="delete from CowbellLogs where PolicyKey = #PolicyKey#"/>
+    		<databaseoperation executionsequence="750" metaobject="BrokerageLW" name="checkSendCowbellEmail" operation="3" sqlstmt="select Top 1 BrokerPolicyExpirationDate from BrokerageLW blw inner join LOB lb on blw.LOBKEY = lb.LOBKEY where  LOBDesc_Brokerage = 'Cyber' and AccountID = #AccountID# and  Email = #AccountEmail# order by  BrokerPolicyExpirationDate desc"/>
+			</workflow>
     	</action>
     	<action name="pdfQuickQuoteLetter">
     		<workflow name="" seq="">
@@ -6808,7 +6822,9 @@
                 </storedprocedureoperation> 
                 <storedprocedureoperation  id="DisplayAOPDetailsForPDF_p" name="DisplayAOPDetailsForPDF_p" dbspname="DisplayAOPDetailsForPDF_p" developercomments=""  executionsequence="13" metaobject="AreaOfPracticeLW" operation="5">
                 	  <parameteroperation property="PolicyKey" mode="IN" indexno="1"  seq="1"/>  
-                	  <parameteroperation property="litigationNewImplDate" mode="IN" indexno="2" seq="2"></parameteroperation>                            
+                	  <parameteroperation property="litigationNewImplDate" mode="IN" indexno="2" seq="2"></parameteroperation>
+                	   <parameteroperation property="IsHideOtherAOP" mode="IN" indexno="3" seq="3"></parameteroperation> 
+                	                             
                   	  <resultsetoperation indexno="0" mappingclass="java.util.HashMap"/> 
                   	  <resultsetoperation indexno="1" mappingclass="java.util.HashMap"/>                                   
             	</storedprocedureoperation>
@@ -9628,9 +9644,9 @@
 	  		<workflow seq="0"  name="view">
 	  			<function eval="" name="validateApplicationForcompletion" functionid="validateApplicationForcompletion" parameters="context" executionsequence="0"></function>
 		  		  <databaseoperation executionsequence="1"  metaobject="Policy" name="getPolicyDetails" operation="3" ></databaseoperation>			  	
-		  		  <databaseoperation eval="LawyersRule.isInetErrorListEmpty" executionsequence="3"  metaobject="FirmLW" name="getFirmDetails" operation="3" ></databaseoperation>
 		  		  <!-- <databaseoperation executionsequence="4"  metaobject="PolicyTransaction" name="getTransactionTypeKeyCount" operation="3" sqlstmt=" select CASE WHEN count(TransactionTypeKey) is NOT NULL THEN count(TransactionTypeKey) else 0 END  as endorsementCount from PolicyTransaction where policykey=#PolicyKey# and TransactionTypeKey>5"/> -->
 		  		    <databaseoperation executionsequence="2" metaobject="Address" name="getAddressdetailsHeader" operation="3" sqlstmt="select adds.AddressKey,adds.Address1,adds.Address2,adds.StateCode,adds.AddressTypeKey,adds.Street,	adds.city as CityText, adds.CountyDesc as CountyText,adds.cityKey as CitySelect, (CASE WHEN adds.zip4 is not null THEN adds.zip+'-'+adds.zip4  ELSE adds.zip END) as Zip,(select StatusDesc from Status where StatusKey = pt.StatusKey) as StatusDesc, (CASE p.PolicyStatusKey WHEN '2'    THEN CASE isNull(pt.ProducerCode,'') WHEN '' THEN s.StatusDesc + '(R)' ELSE s.StatusDesc + '(R) (P)' END 	ELSE CASE isNull(pt.ProducerCode,'') WHEN '' THEN  s.StatusDesc	ELSE  s.StatusDesc + '(P)' END 	  END) as headerStatusDesc,(select IsBusinessActiveLW from State where StateCode = adds.StateCode) as IsBusinessActiveLW, (select StateDesc from State where StateCode = adds.StateCode) as StateDesc, pt.ProducerCode,pt.StatusKey from  Account a, Address adds, PolicyTransaction pt,Policy p,Status s, AccountAddress aa where a.AccountKey =pt.AccountKey and aa.AccountKey = a.AccountKey  and aa.AddressKey=adds.AddressKey and p.policykey=pt.policykey and pt.statuskey=s.statuskey and pt.PolicyKey=#PolicyKey# and pt.TransactionSequence = #TransactionSequence#"></databaseoperation>
+		  		  <databaseoperation eval="LawyersRule.isInetErrorListEmpty" executionsequence="3"  metaobject="FirmLW" name="getFirmDetails" operation="3" ></databaseoperation>
 				  <databaseoperation executionsequence="5"  metaobject="Account" name="getAccountDetail" operation="3" sqlstmt="select AccountKey, AccountID, AccountName, Website, AccountEmail, AccountVersion, LoginID, secondaryEmail, substring(AccountName,1,10) as ContextAccountName from Account where AccountKey = #AccountKey#"></databaseoperation>
 				  <databaseoperation executionsequence="7" metaobject="PolicyTransaction" name="getStatus" operation="3" sqlstmt="select StatusKey from PolicyTransaction where PolicyKey = #PolicyKey# and TransactionSequence = #TransactionSequence#"></databaseoperation>
 	       	 	  <!--
@@ -9692,8 +9708,8 @@
 		   	   	  <bo name="checkIfAnyOptionManual" method="checkIfAnyOptionManual" executionsequence="41" obj="com.userbo.LawyersValidationUtils"></bo>
 				  
 		   	   	 
-		   	      <!-- <bo executionsequence="47" method="showSupplementsTabMethod" name="showSupplementsTabMethod" obj="com.userbo.LawyersValidationUtils" ></bo> -->
-		   	      <databaseoperation executionsequence="48" metaobject="Address" name="getAddressdetails" operation="3" sqlstmt="select adds.AddressKey, adds.Address1, adds.Address2, adds.City, adds.StateCode, adds.AddressTypeKey, adds.Zip, adds.Zip4, adds.HomePhone, adds.WorkPhone, adds.WorkExt, adds.MobilePhone, adds.CountyDesc, adds.CountryDesc, adds.Street, adds.otherPhone, adds.countyKey, adds.cityKey, (select StatusDesc from Status where StatusKey = pt.StatusKey) as StatusDesc, pt.StatusKey, (select StateDesc from State where StateCode = adds.StateCode) as StateDesc, adds.StateCode as initialStateCode from  Account a, Address adds, PolicyTransaction pt, AccountAddress aa where a.AccountKey =pt.AccountKey and aa.AccountKey = a.AccountKey  and aa.AddressKey=adds.AddressKey and pt.PolicyKey = #PolicyKey# and pt.TransactionSequence = #TransactionSequence#"></databaseoperation>
+		   	      <!-- <bo executionsequence="43" method="showSupplementsTabMethod" name="showSupplementsTabMethod" obj="com.userbo.LawyersValidationUtils" ></bo> -->
+		   	      <databaseoperation executionsequence="45" metaobject="Address" name="getAddressdetails" operation="3" sqlstmt="select adds.AddressKey, adds.Address1, adds.Address2, adds.City, adds.StateCode, adds.AddressTypeKey, adds.Zip, adds.Zip4, adds.HomePhone, adds.WorkPhone, adds.WorkExt, adds.MobilePhone, adds.CountyDesc, adds.CountryDesc, adds.Street, adds.otherPhone, adds.countyKey, adds.cityKey, (select StatusDesc from Status where StatusKey = pt.StatusKey) as StatusDesc, pt.StatusKey, (select StateDesc from State where StateCode = adds.StateCode) as StateDesc, adds.StateCode as initialStateCode from  Account a, Address adds, PolicyTransaction pt, AccountAddress aa where a.AccountKey =pt.AccountKey and aa.AccountKey = a.AccountKey  and aa.AddressKey=adds.AddressKey and pt.PolicyKey = #PolicyKey# and pt.TransactionSequence = #TransactionSequence#"></databaseoperation>
 		   	   	  <databaseoperation  name="getProducerDetails" metaobject="SubProducer" operation="3" executionsequence="50"></databaseoperation>
 		   	   	  
 		   	   	  <databaseoperation  name="getApproveSubjectiveDetails" metaobject="rulepolicytransaction" operation="3" executionsequence="51" sqlstmt="select count(*) as isShowUWreviewOnQuote from RulePolicyTransaction where policykey=#PolicyKey# and ClearStatus='CS' or ClearStatus='AI' and isArchived='NO'"></databaseoperation>
@@ -9751,11 +9767,13 @@
 		   	   	  <databaseoperation eval="LawyersRule.isInetErrorListEmpty" executionsequence="90"  metaobject="FirmLW" name="getFirmDetailsNew" operation="3" ></databaseoperation>
 		  		 
 		  		<databaseoperation executionsequence="91" metaobject="PolicyCoverage" name="getQuoteListdata" operation="3" sqlstmt="SELECT   max(l.LimitSequence) as limitCheck FROM PolicyCoverage pc, PolicyTransaction pt, Limits l,Deductibles d, Quote q, RatingTrace rt ,TransactionType tt WHERE l.AggregateLimit = pc.AggregateLimit and l.OccuranceLimit=pc.OccuranceLimit and l.CoverageKey = pc.CoverageKey and d.AggregateDeductible=pc.AggregateDeductible and d.OccuranceDeductible=pc.AggregateDeductible and d.CoverageKey = pc.CoverageKey and pc.PolicyKey=pt.PolicyKey and pc.TransactionSequence=pt.TransactionSequence and pc.PolicyKey=q.PolicyKey and pt.TransactionTypeKey=tt.TransactionTypeKey and pc.TransactionSequence=q.TransactionSequence and pc.PolicyKey=rt.PolicyKey and pc.TransactionSequence=rt.TransactionSequence and pc.PolicyKey = #PolicyKey#"></databaseoperation>
-    			<bo executionsequence="155" eval="LawyersRule.isSendAutoQuoteMail" name="sendAutoQuoteMail" obj="com.userbo.LawyersUtils" method="sendAutoQuoteMail"></bo>
+    			<bo executionsequence="95" eval="LawyersRule.isSendAutoQuoteMail" name="sendAutoQuoteMail" obj="com.userbo.LawyersUtils" method="sendAutoQuoteMail"></bo>
+	 			 <function eval="" name="evaluateQuoteOptions" functionid="evaluateQuoteOptions" parameters="context" executionsequence="98"></function>
+	 			<function eval="" name="getPolicyFormsList" functionid="getPolicyFormsList" id="getPolicyFormsList" executionsequence="102" parameters="context"/>
+    			
+    			<function eval="LawyersRule.validateCowbellQuote" executionsequence="105" parameters="context" name="getCowbellQuoteData" functionid="getCowbellQuoteData" />
+				
     			<databaseoperation name="policyLastUpdateTimeStamp" metaobject="Policy" operation="4" executionsequence="500" sqlstmt="update policy set LastUpdateTimeStamp=#LastUpdateTimeStamp# where PolicyKey=#PolicyKey#"></databaseoperation>
-	 			 <function eval="" name="evaluateQuoteOptions" functionid="evaluateQuoteOptions" parameters="context" executionsequence="501"></function>
-	 			
-	 			<function eval="" name="getPolicyFormsList" functionid="getPolicyFormsList" id="getPolicyFormsList" executionsequence="502" parameters="context"/>
 	 	
 	 		</workflow> 
 	   	    <actionparam pre="Y" paramid="page" name="page" form="Y" session="Y" val="quoteOption"></actionparam>
@@ -9816,6 +9834,8 @@
 			<actionparam post="Y" paramid="CoverageKey" name="CoverageKey" form="Y" session="Y" ></actionparam>
 			<actionparam post="Y" paramid="limitCheck" name="limitCheck" form="Y" session="Y" ></actionparam>
 			
+			<actionparam post="Y" paramid="CowbellQuoteResult" name="CowbellQuoteResult" form="Y" session="Y"></actionparam>
+			<actionparam post="Y" paramid="CowbellAccessToken" name="CowbellAccessToken" form="Y" session="Y"></actionparam>
 	   	</action>	    
 	    
  		<action name="saveQuote">
@@ -10045,6 +10065,7 @@
 		          <databaseoperation name="SubproducerFormData" metaobject="SubproducerForm" operation="3" executionsequence="12" sqlstmt="select Fax,LogoImagePath,ProducerName, Producer_email,NewCommission,RenewalCommission,SendQuoteLetter,SendRenewalSolicitation,StreetAddress,SPCity,State,SPZip,Archive,Date_added,SubProducerAccess,Signature,SPContactName,SPWebsite,SPPhoneNumber,SPCompanyName,SignatureText,EmailSignature,SignatureText2,SignatureText3,IsDriect from SubProducer where ProducerCode IN (select ProducerCode from policyTransaction where PolicyKey=#PolicyKey#)"></databaseoperation>
 		         <!--  <databaseoperation name="getAggregatelimitcount" metaobject="PolicyCoverage" operation="3" executionsequence="13" sqlstmt="select count(AggregateLimit) as AggregateLimitCount from PolicyCoverage where policykey=#PolicyKey# and AggregateLimit &gt;= 500000"></databaseoperation> -->
 		          <!-- <databaseoperation eval="LawyersRule.isInetErrorListEmpty" executionsequence="12" metaobject="FirmLW" name="updateQuoteEffectiveAndExpiryDate" operation="4"  sqlstmt="update FirmLW Set QuoteEffectiveDate=#QuoteEffectiveDate#, QuoteExpiryDate=#QuoteExpiryDate#, Comment=#Comment#, QuoteSentDate=#QuoteSentDate# where VersionSequence = #VersionSequence# and PolicyKey = #PolicyKey#"></databaseoperation> -->
+				<function eval="LawyersRule.validateCowbellQuotePDF" executionsequence="13" parameters="context" name="getCowbellQuotePDF" functionid="getCowbellQuotePDF" />
 				<bo eval="LawyersRule.doNotSendMail" name="generateQuoteLetter"  method="generateQuoteLetter" developercomments="Checking the user parameters." obj="com.userbo.QuoteLetter" executionsequence="14" />				  
 				<databaseoperation eval="LawyersRule.isQuoteLetterSent" executionsequence="16" metaobject="PolicyTransaction" name="updateStatus" operation="4"  sqlstmt="update PolicyTransaction set StatusKey=3,LastUpdateTimeStamp=#LastUpdateTimeStamp#,LastUpdateUserID=#LastUpdateUserID#   where PolicyKey=#PolicyKey#"></databaseoperation>				
         	  	<databaseoperation executionsequence="20" metaobject="FirmLW" name="getFirmDetails" operation="3" ></databaseoperation>
@@ -10565,6 +10586,7 @@
               <workflow name="dodownloadexcel" seq="0">
               	<bo executionsequence="1" method="downloadDocument"  name="downloadDocument" obj="com.util.DocumentGenerationBO"></bo>
               </workflow>
+              
               <actionparam pre="Y" viewparam="Y" paramid="DocFileName" name="DocFileName" form="Y"></actionparam>
               <actionparam pre="Y" viewparam="Y" paramid="DocFileName" name="DocFileName" form="Y"></actionparam>
               <actionparam pre="Y" viewparam="Y" paramid="DocTitle" name="DocTitle" form="Y"></actionparam>
@@ -14644,6 +14666,7 @@
        <action name="downloadpdf">
 			
 			<actionparam  eval="LawyersRule.ApplicationDocumentRule" pre="Y" paramid="newfiling" name="newfiling" form="Y"/>	
+			<actionparam pre="Y" paramid="IsHideOtherAOP" name="IsHideOtherAOP" form="Y" eval="LawyersRule.IsHideOtherAOPRule"/>
 			<workflow name="downloadpdf1" seq="0" eval="LawyersRule.isNotBridgeApp">
                 <function  parameters="context" name="fetchDataForApplicationPDF" functionid="fetchDataForApplicationPDF" executionsequence="0"/>
                 <document eval="LawyersRule.IsRenewalPolicyOldApp" name="downloadViewQuoteLetter0" executionsequence="1" data="context"  template="foxsl/renewapplication" output="pdf" filenamefield="applicationfilename" />
@@ -14768,7 +14791,7 @@
 	</component>	
  	<component name="FirmNewApp" metaobject="Policy;Account;FirmNewApp;Company;">
   	  	<action name="view">
-  	  		
+  	  		<actionparam pre="Y" paramid="IsHideOtherAOP" name="IsHideOtherAOP" form="Y" session="Y" eval="LawyersRule.IsHideOtherAOPRule"/>
   	  		<actionparam  pre="Y"  paramid="QQSource"  name="QQSource" form="Y"  session="Y" remove="Y"/>
   	  		<actionparam pre="Y" paramid="isBridgeApp" name="isBridgeApp" form="Y" session="Y"/>
   	  		<actionparam pre="Y" paramid="WorkPhone" name="WorkPhone" form="Y" session="Y" remove="Y"/>
@@ -14953,6 +14976,7 @@
     		
     		<actionparam post="Y" paramid="ProducerCode" name="ProducerCode" form="Y" session="Y"/>
     		<actionparam post="Y" paramid="IsCCBFlag" name="IsCCBFlag" form="Y" session="Y" eval="LawyersRule.checkCCBSupp" />
+    		<actionparam post="Y" paramid="IsHideOtherAOP" name="IsHideOtherAOP" form="Y" session="Y" eval="LawyersRule.IsHideOtherAOPRule" />
     	</action>
   		<action name="getCountyListTX">
                   <workflow name="getCountyListTX" seq="0">
@@ -16066,8 +16090,9 @@
     		<workflow name="view" seq="0" >
     					<storedprocedureoperation  dbspname="ViewAopList_p" name="ViewAopList_p" id="ViewAopList_p" executionsequence="0" metaobject="AOPLW"  viewid="aoplist_list_1" operation="5" >
 		   	    	 		<parameteroperation property="PolicyKey"	mode="IN" indexno="1" seq="1"/>
-							<parameteroperation property="litigationNewImplDate" mode="IN" indexno="2" seq="2"></parameteroperation> 	               	  			
-	               	  		<resultsetoperation indexno="1" mappingclass="java.util.HashMap"></resultsetoperation>
+							<parameteroperation property="litigationNewImplDate" mode="IN" indexno="2" seq="2"></parameteroperation>
+							<parameteroperation property="IsHideOtherAOP" mode="IN" indexno="3" seq="3"></parameteroperation>
+							<resultsetoperation indexno="1" mappingclass="java.util.HashMap"></resultsetoperation>
 	               		</storedprocedureoperation>
                         <storedprocedureoperation dbspname="DisplayAOPDetails_p" name="DisplayAOPDetails_p" id="DisplayAOPDetails_p" executionsequence="1" metaobject="AOPLW"  viewid="aoplist_list_2" operation="5" >
 		   	    	 		<parameteroperation property="PolicyKey"	mode="IN" indexno="1" seq="1"/>
@@ -16122,6 +16147,7 @@
 	                        <parameteroperation property="AopSearch" mode="IN" indexno="1" seq="1"></parameteroperation>
 	                        <parameteroperation property="PolicyKey" mode="IN" indexno="2" seq="2"></parameteroperation>
 	                        <parameteroperation property="litigationNewImplDate" mode="IN" indexno="3" seq="3"></parameteroperation>     
+	                        <parameteroperation property="IsHideOtherAOP" mode="IN" indexno="4" seq="4"></parameteroperation>     
                          <resultsetoperation indexno="1" mappingclass="java.util.HashMap" />
                      </storedprocedureoperation>
                   </workflow>
@@ -20111,6 +20137,7 @@
        <action name="downloadpdf">
 			
 			<actionparam  eval="LawyersRule.ApplicationDocumentRule" pre="Y" paramid="newfiling" name="newfiling" form="Y"/>	
+			<actionparam pre="Y" paramid="IsHideOtherAOP" name="IsHideOtherAOP" form="Y" eval="LawyersRule.IsHideOtherAOPRule"/>
 			<workflow name="downloadpdf" seq="0" >
                 <function  parameters="context" name="fetchDataForApplicationPDF" functionid="fetchDataForApplicationPDF" executionsequence="0"/>
                 <document eval="LawyersRule.IsRenewalPolicyOldApp" name="downloadViewQuoteLetter0" executionsequence="1" data="context"  template="foxsl/renewapplication" output="pdf" filenamefield="applicationfilename" />

@@ -154,6 +154,7 @@
      <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/ContractorEnvLW.xml" />
      <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/AreaOfPracticeRealEstateLW.xml" />
      <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/TrusteeOrEstateSupp.xml" />
+     <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/CowbellLogs.xml" />
      <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/AOPLW.xml" />
      <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/FeeSuitDispositionLW.xml" />
      <sqlMap url="file:///${xml.basedir}LawyersIns/ibatis/maps/PaymentDetail.xml" />

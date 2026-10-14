@@ -129,6 +129,17 @@
   
   <servlet>
     <description></description>
+    <display-name>CowbellAccessTokenServlet</display-name>
+    <servlet-name>CowbellAccessTokenServlet</servlet-name>
+    <servlet-class>com.manage.process.CowbellAccessTokenServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CowbellAccessTokenServlet</servlet-name>
+    <url-pattern>/CowbellAccessTokenServlet</url-pattern>
+  </servlet-mapping>
+  
+  <servlet>
+    <description></description>
     <display-name>AndDoneResponse</display-name>
     <servlet-name>AndDoneResponse</servlet-name>
     <servlet-class>com.manage.process.AndDoneResponse</servlet-class>

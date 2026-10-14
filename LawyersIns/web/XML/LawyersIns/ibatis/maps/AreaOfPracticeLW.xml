@@ -57,8 +57,9 @@
      <parameterMap id="DisplayAOPDetailsForPDF_pMap" class="java.util.HashMap">
           <parameter property="PolicyKey" jdbcType="INTEGER" javaType="java.lang.Integer" mode="IN" />
           <parameter property="litigationNewImplDate" jdbcType="DATETIME" javaType="java.util.Date" mode="IN" />
+          <parameter property="IsHideOtherAOP" jdbcType="VARCHAR" javaType="java.lang.String" mode="IN" />
      </parameterMap>
-     <procedure id="DisplayAOPDetailsForPDF_p" parameterMap="DisplayAOPDetailsForPDF_pMap" resultClass="java.util.HashMap,java.util.HashMap">{ call DisplayAOPDetailsForPDF_p(?,?)}</procedure>
+     <procedure id="DisplayAOPDetailsForPDF_p" parameterMap="DisplayAOPDetailsForPDF_pMap" resultClass="java.util.HashMap,java.util.HashMap">{ call DisplayAOPDetailsForPDF_p(?,?,?)}</procedure>
      <parameterMap id="InsertUpdateAreaOfPracticeLW_pMap" class="java.util.HashMap">
           <parameter property="PolicyKey" jdbcType="INTEGER" javaType="java.lang.Integer" mode="IN" />
           <parameter property="VersionSequence" jdbcType="INTEGER" javaType="java.lang.Integer" mode="IN" />

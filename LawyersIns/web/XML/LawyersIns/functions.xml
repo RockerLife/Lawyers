@@ -817,4 +817,13 @@
 		<functiondefinition name="fetchFillableApplicationPdf" classname="com.util.DocumentGenerationBO" method="fetchFillableApplicationPdf" returntype="B">
 		<argument seq="0" name="data" datatype="com.util.Context"/>	
 	</functiondefinition>
+	<functiondefinition name="getCowbellQuoteData" classname="com.userbo.CowbellDataUpdate" method="getCowbellQuoteData" returntype="V">
+     	<argument seq="0" name="context" datatype="com.util.Context"/>
+     </functiondefinition>
+	<functiondefinition name="getCowbellQuotePDF" classname="com.userbo.CowbellDataUpdate" method="getCowbellQuotePDF" returntype="V">
+     	<argument seq="0" name="context" datatype="com.util.Context"/>
+     </functiondefinition>
+     <functiondefinition name="validateCowbellQuote" classname="com.userbo.LawyersValidationUtils" method="validateCowbellQuote" returntype="B">
+		<argument seq="0" name="data" datatype="com.util.Context"/>					
+	</functiondefinition>
 </functionsdef>

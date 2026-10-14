@@ -35,7 +35,8 @@
           <parameter property="AopSearch" jdbcType="VARCHAR" javaType="java.lang.String" mode="IN" />
           <parameter property="PolicyKey" jdbcType="INTEGER" javaType="java.lang.Integer" mode="IN" />
           <parameter property="litigationNewImplDate" jdbcType="DATETIME" javaType="java.util.Date" mode="IN" />
+          <parameter property="IsHideOtherAOP" jdbcType="VARCHAR" javaType="java.lang.String" mode="IN" />
      </parameterMap>
-     <procedure id="SmartSearchData_p" parameterMap="SmartSearchData_pMap" resultClass="java.util.HashMap">{ call SmartSearchData_p(?,?,?)}</procedure>
+     <procedure id="SmartSearchData_p" parameterMap="SmartSearchData_pMap" resultClass="java.util.HashMap">{ call SmartSearchData_p(?,?,?,?)}</procedure>
 </sqlMap>
 

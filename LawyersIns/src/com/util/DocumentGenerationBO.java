@@ -1817,6 +1817,7 @@ public static Object downloadUpcomingEvents(Context ctx) throws Exception {
 		
 		ByteArrayOutputStream bout = null;
 		File filedlt = null;
+		File downloadedLogo = null;
 		FileOutputStream outputStream = null;
 		
 		try {
@@ -1827,16 +1828,13 @@ public static Object downloadUpcomingEvents(Context ctx) throws Exception {
 				filedlt.delete();
 			}
 			
-			String fileName = filePath + fileURL.substring(fileURL.lastIndexOf("/") + 1, fileURL.length());
-			outputStream = new FileOutputStream(new File(fileName));
+			downloadedLogo = File.createTempFile("subproducer-logo-", ".img", new File(filePath));
+			String fileName = downloadedLogo.getAbsolutePath();
+			outputStream = new FileOutputStream(downloadedLogo);
 			
-			String userName = (new DocumentManagment()).getUserName();
-			String password = (new DocumentManagment()).getUserPassword();
-			String domain = (new DocumentManagment()).getDomainName();
-			String baseDir = (new DocumentManagment()).getSharePointBaseDirectory();
-	
-			byte[] barr = new DocManagementUtil().downloadDocFromSharePoint(fileURL,
-					userName, password, domain);
+			String baseDir = SystemProperties.getInstance().getString("document.storage.directory");
+			// Legacy: new DocManagementUtil().downloadDocFromSharePoint(...);
+			byte[] barr = FileSystemDocumentStorage.download(fileURL, baseDir, "Subproducer");
 	
 			bout = new ByteArrayOutputStream();
 			bout.write(barr);
@@ -1876,6 +1874,9 @@ public static Object downloadUpcomingEvents(Context ctx) throws Exception {
 			if(outputStream != null){
 				outputStream.close();
 				outputStream = null;
+			}
+			if(downloadedLogo != null){
+				downloadedLogo.delete();
 			}
 			 filedlt=null;
 			}catch(Exception ex){
@@ -1923,6 +1924,7 @@ public static Object downloadUpcomingEvents(Context ctx) throws Exception {
 	public static String imageDownload(String fileURL){
 		String filePath="",oututImage="";
 		File filedlt = null;
+		File downloadedLogo = null;
 		FileOutputStream outputStream = null;;
 		ByteArrayOutputStream bout = null;
 		
@@ -1934,16 +1936,13 @@ public static Object downloadUpcomingEvents(Context ctx) throws Exception {
 				filedlt.delete();
 			}
 		
-			String fileName = filePath + fileURL.substring(fileURL.lastIndexOf("/") + 1, fileURL.length());
-			outputStream = new FileOutputStream(new File(fileName));
+			downloadedLogo = File.createTempFile("subproducer-logo-", ".img", new File(filePath));
+			String fileName = downloadedLogo.getAbsolutePath();
+			outputStream = new FileOutputStream(downloadedLogo);
 			
-			String userName = (new DocumentManagment()).getUserName();
-			String password = (new DocumentManagment()).getUserPassword();
-			String domain = (new DocumentManagment()).getDomainName();
-			String baseDir = (new DocumentManagment()).getSharePointBaseDirectory();
-	
-			byte[] barr = new DocManagementUtil().downloadDocFromSharePoint(fileURL,
-					userName, password, domain);
+			String baseDir = SystemProperties.getInstance().getString("document.storage.directory");
+			// Legacy: new DocManagementUtil().downloadDocFromSharePoint(...);
+			byte[] barr = FileSystemDocumentStorage.download(fileURL, baseDir, "Subproducer");
 	
 			bout = new ByteArrayOutputStream();
 			bout.write(barr);
@@ -1983,6 +1982,9 @@ public static Object downloadUpcomingEvents(Context ctx) throws Exception {
 				if(outputStream != null){
 					outputStream.close();
 					outputStream = null;
+				}
+				if(downloadedLogo != null){
+					downloadedLogo.delete();
 				}
 				
 				filedlt=null;

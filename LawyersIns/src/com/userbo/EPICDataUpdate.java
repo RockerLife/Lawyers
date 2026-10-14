@@ -33,7 +33,7 @@ public class EPICDataUpdate {
 			insertEPICData(ctx);
 		}catch (Exception e) {
 			// TODO: handle exception
-			logger.error("Unexpected error", e);
+			e.printStackTrace();;
 		}
 	}
 	
@@ -152,7 +152,7 @@ public class EPICDataUpdate {
 				
 				
 			} catch(Exception e) {
-				logger.error("Unexpected error", e);
+				e.printStackTrace();;
 			}
 
 			insertData.put("OldAccountId", (insertData.get("oldAccountId") == null ? "" : insertData.get("oldAccountId").toString()));
@@ -351,7 +351,7 @@ public class EPICDataUpdate {
 				logger.error("Exception occured while sendEPICError" + e.getMessage());
 				logger.error("Unexpected error", e1);
 			}
-			logger.error("Unexpected error", e);
+			e.printStackTrace();;
 		}
 	}
 	
@@ -612,7 +612,7 @@ public class EPICDataUpdate {
 			}
 		    
 		} catch (Exception e) {
-		    logger.error("Unexpected error", e);
+		    e.printStackTrace();;
 		} finally {
 		    post.releaseConnection();
 		}

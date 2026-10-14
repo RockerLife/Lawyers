@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.StringTokenizer;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -2240,6 +2241,17 @@ public class RuleEngineUtilityNewApp {
 
 	}
 
+	static boolean hasOtherRealEstateChange(Context ctx) {
+		return (ctx.get("otherResNewPercentage") != null
+				&& Integer.parseInt(ctx.get("otherResNewPercentage").toString()) > 0
+				&& Integer.parseInt(ctx.get("otherResOldPercentage").toString()) == 0)
+				|| !Objects.equals(ctx.get("otherResNewDesc"), ctx.get("otherResOldDesc"))
+				|| (ctx.get("otherCommNewPercentage") != null
+						&& Integer.parseInt(ctx.get("otherCommNewPercentage").toString()) > 0
+						&& Integer.parseInt(ctx.get("otherCommOldPercentage").toString()) == 0)
+				|| !Objects.equals(ctx.get("otherCommNewDesc"), ctx.get("otherCommOldDesc"));
+	}
+
 	public static void evaluateResidentialSupplementNewApp(Context ctx) throws Exception {
 		com.userbo.AOP.getRealEstateAopsValues(ctx);
 		List getRealEstateResiCommList = SqlResources.getSqlMapProcessor(ctx)
@@ -2864,18 +2876,7 @@ public class RuleEngineUtilityNewApp {
 						if (ctx.get("otherResOldPercentage") == null) {
 							ctx.put("otherResOldPercentage", 0);
 						}
-						if (((ctx.get("otherResNewPercentage") != null
-								&& (Integer.valueOf(ctx.get("otherResNewPercentage").toString()) > 0
-										&& Integer.valueOf(ctx.get("otherResOldPercentage").toString()) == 0)
-								&& (Integer.valueOf(ctx.get("otherResNewPercentage").toString()) != Integer
-										.valueOf(ctx.get("otherResOldPercentage").toString())))
-								|| (ctx.get("otherResNewDesc") != ctx.get("otherResOldDesc")))
-								|| ((ctx.get("otherCommNewPercentage") != null
-										&& (Integer.valueOf(ctx.get("otherCommNewPercentage").toString()) > 0
-												&& Integer.valueOf(ctx.get("otherCommOldPercentage").toString()) == 0)
-										&& (Integer.valueOf(ctx.get("otherCommNewPercentage").toString()) != Integer
-												.valueOf(ctx.get("otherCommOldPercentage").toString()))))
-								|| (ctx.get("otherCommNewDesc") != ctx.get("otherCommOldDesc"))) {
+						if (hasOtherRealEstateChange(ctx)) {
 							ruleid = "otherRealEstateRenew_Lawyers";
 
 							if (ctx.get("otherResNewPercentage") != null

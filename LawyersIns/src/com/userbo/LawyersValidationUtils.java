@@ -3,6 +3,7 @@ package com.userbo;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
@@ -23,7 +24,6 @@ import javax.crypto.spec.SecretKeySpec;
 import org.jdom.Element;
 
 import com.mail.MailSender;
-import com.manage.managecomponent.components.SetParametersForStoredProcedures;
 import com.manage.managemetadata.functions.commonfunctions.RuleUtils;
 import com.ormapping.ibatis.SqlResources;
 import com.util.Context;
@@ -2178,7 +2178,7 @@ public class LawyersValidationUtils {
 				}
 			}
 		} catch(Exception e) {
-			logger.error("Unable to validate policy status", e);
+			e.printStackTrace();
 		}
 		return false;
 	}
@@ -2203,7 +2203,7 @@ public class LawyersValidationUtils {
 			}
 
 		} catch (Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();
 		}
 
 	}
@@ -2221,7 +2221,7 @@ public class LawyersValidationUtils {
 			}
     		
   		} catch(Exception e){
-  			logger.error("Unexpected error", e);
+  			e.printStackTrace();
   		}
 		return false;
   	}
@@ -2425,7 +2425,7 @@ public class LawyersValidationUtils {
 			SqlResources.getSqlMapProcessor(ctx).delete("SqlStmts.UserStatementManualBoQueriesUpdateMailSentBeyondWorkQCovrageDaysFlag", ctx);
 			
 		} catch(Exception e) {
-			logger.error("Error occured while Update MailSentBeyondWorkQCovrageDays Flag");
+			e.printStackTrace();
 		}
 
 	}
@@ -2517,7 +2517,7 @@ public class LawyersValidationUtils {
 			logger.debug("Mail has sent---- ");
 			
 		} catch(Exception e) {
-			logger.error("Error occured while Update mailSentAfterPayment Flag");
+			e.printStackTrace();
 		}
 
 	}
@@ -2622,6 +2622,46 @@ public class LawyersValidationUtils {
 		} else {
 			return false;
 		}
+	}
+	
+	public static boolean validateCowbellQuote(Context ctx) throws Exception 
+	{
+		try {
+			Context newCtx = new Context();
+
+			newCtx.setProject(ctx.getProject());
+			newCtx.putAll(ctx);
+
+			String stateCode = newCtx.get("StateCode").toString();
+			
+			Object objQuoteExp = RuleUtils.executeRule(ctx,"LawyersRule.validateCowbellPolicyEffDate75Days");
+			boolean flag = false;
+			if (objQuoteExp != null && objQuoteExp instanceof Boolean)
+				flag = (Boolean) objQuoteExp;
+			
+			if (!flag){
+				if("AZ#CA#CO#CT#FL#GA#ID#IL#IN#KS#MI#MO#NV#NJ#NC#OH#PA#TN#TX#UT#VA#WI#MA#MN".contains(stateCode) && (newCtx.get("CowbellQuoteResult") == null || "".equals(newCtx.get("CowbellQuoteResult").toString()))){
+				
+					List brokeragePolicyList = (List)SqlResources.getSqlMapProcessor(newCtx).select("SqlStmts.UserStatementManualBoQueriescheckSendCowbellEmail", newCtx);
+					if(!brokeragePolicyList.isEmpty() && brokeragePolicyList.size() > 0) {
+						Map brokeragePolicyData = (Map)brokeragePolicyList.get(0);
+						
+						Calendar calendarBPE = Calendar.getInstance();
+						Date dateBPE = new SimpleDateFormat("yyyy-MM-dd").parse(brokeragePolicyData.get("BrokerPolicyExpirationDate").toString());
+						calendarBPE.setTime(dateBPE);
+						
+						if(Calendar.getInstance().after(calendarBPE)){
+							return true;
+						}
+					} else {
+						return true;
+					}
+				}
+			}
+		} catch(Exception e) {
+			e.printStackTrace();
+		}
+		return false;
 	}
 	
 }

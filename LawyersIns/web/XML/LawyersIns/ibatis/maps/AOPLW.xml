@@ -54,8 +54,9 @@
      <parameterMap id="ViewAopList_pMap" class="java.util.HashMap">
           <parameter property="PolicyKey" jdbcType="INTEGER" javaType="java.lang.Integer" mode="IN" />
           <parameter property="litigationNewImplDate" jdbcType="DATETIME" javaType="java.util.Date" mode="IN" />
+          <parameter property="IsHideOtherAOP" jdbcType="VARCHAR" javaType="java.lang.String" mode="IN" />
      </parameterMap>
-     <procedure id="ViewAopList_p" parameterMap="ViewAopList_pMap" resultClass="java.util.HashMap">{ call ViewAopList_p(?,?)}</procedure>
+     <procedure id="ViewAopList_p" parameterMap="ViewAopList_pMap" resultClass="java.util.HashMap">{ call ViewAopList_p(?,?,?)}</procedure>
      <parameterMap id="DisplayAOPDetails_pMap" class="java.util.HashMap">
           <parameter property="PolicyKey" jdbcType="INTEGER" javaType="java.lang.Integer" mode="IN" />
           <parameter property="AOPRenewalDate" jdbcType="DATE" javaType="java.util.Date" mode="IN" />

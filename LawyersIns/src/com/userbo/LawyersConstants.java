@@ -60,6 +60,7 @@ public class LawyersConstants {
 	public static String FL_ID_KS_QUOTELETTER_UPDATEDATE="11/10/2024";
 	public static String MO_VA_QUOTELETTER_UPDATEDATE="12/01/2024";
 	public static String CO_OH_QUOTELETTER_UPDATEDATE="01/15/2025";
+	public static String MA_OTHERAOP_HIDDEN_DATE="01/10/2026";
 	static {
 		try{
 			FACTROR500 = Double.parseDouble(SystemProperties.getInstance().getString("appl.LawyersIns.factor500"));
@@ -91,6 +92,7 @@ public class LawyersConstants {
 			NJ_QUOTELETTER_UPDATEDATE= SystemProperties.getInstance().getString("appl.LawyersIns.ISMIE.NJ.quoteLetter.updateDate");
 			MO_VA_QUOTELETTER_UPDATEDATE= SystemProperties.getInstance().getString("appl.LawyersIns.ISMIE.MO_VA.quoteLetter.updateDate");
 			CO_OH_QUOTELETTER_UPDATEDATE= SystemProperties.getInstance().getString("appl.LawyersIns.ISMIE.CO_OH.quoteLetter.updateDate");
+			MA_OTHERAOP_HIDDEN_DATE= SystemProperties.getInstance().getString("appl.LawyersIns.Massachusetts.otherAOP.hidden.date");
 		} catch (Exception e) {
 			logger.error("Unable to load rating cut-off dates", e);
 		}

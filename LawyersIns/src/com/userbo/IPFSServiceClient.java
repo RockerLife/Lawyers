@@ -65,7 +65,7 @@ public class IPFSServiceClient {
 			}
 			logger.debug("IPFSFinanceQurMon : " + ctx.get("IPFSFinanceQurMon"));	
 		} catch (Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();;
 			logger.error("Error in IPFS checkIPFSFinanceInterval : " + e.getMessage());
 		}
 		return true;
@@ -86,7 +86,7 @@ public class IPFSServiceClient {
 				return false;
 			}
 		} catch (Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();;
 			logger.error("Error in IPFS checkIPFSDownPayment : " + e.getMessage());
 		}
 		return true;
@@ -191,7 +191,7 @@ public class IPFSServiceClient {
 					 policyExpirationDate = ctx.get("PolicyExpirationDate").toString();
 				}
 			} catch(Exception e) {
-				logger.error("Unexpected error", e);
+				e.printStackTrace();;
 			}
 			
 			float policyTotalPremium = Float.parseFloat((ctx.get("InvoicedPremium") == null ? 1999.00 : ctx.get("InvoicedPremium")).toString().replace("$", "").replace(",", ""));
@@ -303,7 +303,7 @@ public class IPFSServiceClient {
 			logger.debug("IPFS SubmitQuote for Policy  " + policyKey + " has been called.");
 
 			json = json.getJSONObject("item");
-		    logger.debug("IPFS SubmitQuote response received");
+		    logger.debug("IPFS SubmitQuote for Policy  " + policyKey + " Response..." + json);
 		    
 			Iterator<String> keys= json.keys();
 			while (keys.hasNext()) {
@@ -324,7 +324,7 @@ public class IPFSServiceClient {
 			            ctx.put("IPFSPFAURL", IPFSPFAURL);
 			            logger.debug("IPFSPFAURL" + IPFSPFAURL);
 					} catch (Exception e) {
-						logger.error("Unexpected error", e);
+						e.printStackTrace();;
 						logger.error("Error in IPFS getIPFSPFAData : " + e.getMessage());
 					}
 		        } else if("quoteKey".equals(keyValue)){
@@ -355,7 +355,7 @@ public class IPFSServiceClient {
 			}
 			logger.debug("IPFS SubmitQuote Response has been processed");
 		} catch (Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();;
 			logger.error("Error in IPFS getIPFSPFAData : " + e.getMessage());
 			isError = true;
 		}
@@ -417,7 +417,7 @@ public class IPFSServiceClient {
 			JSONObject json = authorizeTransaction(authRequest, webServiceURL,  subURL, userAgentKey);
 			
 			logger.debug("IPFS StartESign for Policy  " + policyKey + " has been called.");
-		    logger.debug("IPFS StartESign response received");
+			logger.debug("IPFS StartESign for Policy  " + policyKey + " Response..." + json);
 		    
 		    if(json.getBoolean("success") == true) {
 		    	JSONArray jsonArray = json.getJSONArray("results");
@@ -442,7 +442,7 @@ public class IPFSServiceClient {
 				}
 		    }
 		} catch (Exception e) {
-			logger.error("Unexpected error", e);
+			e.printStackTrace();;
 			logger.error("Error in IPFS submitIPFSESign : " + e.getMessage());
 		}
 	}
@@ -472,7 +472,7 @@ public class IPFSServiceClient {
 		    	return new JSONObject(post.getResponseBodyAsString());
   			}
 		} catch (Exception e) {
-		    logger.error("Unexpected error", e);
+		    e.printStackTrace();;
 		} finally {
 		    post.releaseConnection();
 		}
@@ -487,7 +487,7 @@ public class IPFSServiceClient {
 	    	logger.debug("method in downloadIPFSPFA  " + filePath);
 			LawyersUtils.exportFileDownLoad(filePath, response);
 		}catch(Exception e){
- 			logger.error("Unexpected error", e);
+ 			e.printStackTrace();;
 			logger.error("Error in IPFS downloadIPFSPFA : " + e.getMessage());
 		}
 	}

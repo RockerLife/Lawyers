@@ -2310,18 +2310,17 @@
 					         		
 					         		
 					         	</fo:table-row>	
-					         		<fo:table-row>							
+					         	 <xsl:if test="response/IsHideOtherAOP='N'">
+					         	<fo:table-row>							
 					         		
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;">&#160;&#160;</fo:block></fo:table-cell>
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" text-align="center">&#160;&#160;</fo:block></fo:table-cell>
 					         		
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;">&#160;&#160;67 . Other</fo:block></fo:table-cell>
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" text-align="center"><xsl:value-of select="response/aopPercentage_25"/> %</fo:block></fo:table-cell>
-					         		
-					         		
-					         		
 					         	</fo:table-row>	
-					         		<fo:table-row>							
+					         	
+					         	<fo:table-row>							
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;">&#160;&#160;</fo:block></fo:table-cell>
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" text-align="center">&#160;&#160;</fo:block></fo:table-cell>
 					         		
@@ -2329,6 +2328,7 @@
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" text-align="center"><xsl:value-of select="response/AOP_CommentDesc_25"/> </fo:block></fo:table-cell>
 					         		
 					         	</fo:table-row>	
+					         	</xsl:if>
 					         		<!-- <fo:table-row>							
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;">&#160;&#160;13 . Construction</fo:block></fo:table-cell>
 					         		<fo:table-cell border="0.5pt solid black"><fo:block font-size="9px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" text-align="center"><xsl:value-of select="response/aopPercentage_33"/> %</fo:block></fo:table-cell>

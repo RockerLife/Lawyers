@@ -55,7 +55,7 @@
 							</fo:table-row>	
 							
 							
-			         	 <fo:table-row>
+			         	 <!-- <fo:table-row>
 								
 								<fo:table-cell>
 									<fo:block text-align="right">
@@ -63,7 +63,7 @@
 										
 									</fo:block>
 								</fo:table-cell>
-								</fo:table-row>
+								</fo:table-row> -->
 								
 							 <fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>
 							 <fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>
@@ -127,8 +127,8 @@
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>
 							 <fo:table-row>
 								<fo:table-cell>
-									<fo:block text-align="left" >
-										Dear&#160;<xsl:value-of select="response/policy_freeform_01/data/ContactPerson"/>:
+									<fo:block text-align="left" font-weight="bold">
+										Dear&#160;<xsl:value-of select="response/policy_freeform_01/data/ContactPerson"/>,
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>		
@@ -137,56 +137,67 @@
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="justify" >
-										Thank you for allowing Protexure Insurance Agency, Inc. the opportunity to provide a quote for your
-									firm’s consideration of lawyers Professional Liability options.
+										Thank you for considering <fo:inline font-weight="bold">Protexure Insurance </fo:inline>for your firm's Professional Liability insurance needs.
 
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	      
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
-							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="justify" >
-										Attached, you will find a comprehensive proposal with terms and conditions offered for your firm’s upcoming annual Professional Liability policy.
+										Attached is your proposal outlining the coverage options, terms, and pricing for your firm's upcoming Lawyers Professional Liability policy.
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
-							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="justify" >
-										Protexure Insurance Agency, Inc. is a full-service insurance agency specializing in the insurance needs of solo attorneys and small law firms. Our agency is built on establishing long-term relationships with our clients and providing comprehensive professional liability insurance solutions in a timely fashion. We look forward to continuing our business relationship.
+										<!-- At Protexure Insurance, we specialize in Professional Liability insurance for small and mid-sized law firms. Our team is committed to providing responsive service, knowledgeable guidance, and tailored insurance solutions to help protect your practice. -->
+										Protexure specializes in Professional Liability Insurance for small and mid-sized law firms. Our team is committed to providing responsive service, knowledgeable guidance, and insurance solutions tailored to the needs of your practice.
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	  
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="justify" >
+										<!-- In addition to Professional Liability Insurance, Protexure Insurance offers additional coverage solutions designed to help protect your firm from a variety of risks. If you would like to learn more about additional insurance options, please contact your Account Executive to discuss your firm's coverage needs. -->
+										We also offer additional coverage options designed to help protect your firm from other risks, including Cyber risk insurance and other business insurance solutions.  If you would like to learn more, please contact your Account Executive to discuss your firms needs.
+										</fo:block>
+								</fo:table-cell>
+							</fo:table-row>	  
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="justify" >
-										To bind coverage, please follow the instructions on the quote acceptance page.
+										If you are ready to move forward, please follow the instructions on the <fo:inline font-weight="bold">Quote Acceptance</fo:inline> page to bind coverage.
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	  
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="justify" >
+										If you have any questions about your proposal or would like to discuss your coverage options, please contact your Account Executive or call us at <fo:inline font-weight="bold">630.799.2000</fo:inline>. We're happy to assist.
+										</fo:block>
+								</fo:table-cell>
+							</fo:table-row>	  
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="justify" >
-										If you have any additional questions, please contact us at our toll-free number 877-569-4111 and one of our licensed Professional Liability Specialists will be happy to assist you.
+										We appreciate the opportunity to earn your business and look forward to working with you.
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	 
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
 							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>	
-							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
-							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="left" >
-										Regards,
+										<fo:inline font-weight="bold">Kind regards,</fo:inline>
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	 
@@ -194,22 +205,41 @@
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="left" >
-										The Protexure Lawyers Team
+										Protexure Insurance
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>	  
-							<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
-							
 							<fo:table-row>
 								<fo:table-cell>
-								<fo:block>
-									
+									<fo:block text-align="left" >
+										4200 Commerce Ct, Suite 102, Lisle IL, 60532
 									</fo:block>
 								</fo:table-cell>
-							</fo:table-row>	  
+							</fo:table-row>
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="left" >
+										Ph: 630.799.2000  E. team@protexure.com  F: 440.330.3214
+									</fo:block>
+								</fo:table-cell>
+							</fo:table-row>
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="left" >
+										ProtexureInsurance.com
+									</fo:block>
+								</fo:table-cell>
+							</fo:table-row>
+							<fo:table-row>
+								<fo:table-cell>
+									<fo:block text-align="left" >
+										Check Remittance: PO Box 773197, Detroit, MI 48277-3197
+									</fo:block>
+								</fo:table-cell>
+							</fo:table-row>
 			         </fo:table-body>				         
 				</fo:table>
-				<fo:table margin-top="20mm">
+				<!-- <fo:table margin-top="20mm">
 				         <fo:table-column /> <fo:table-column />
 				         <fo:table-body>
 				         	<fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>		
@@ -233,7 +263,7 @@
 					              <fo:table-cell text-align="right"><fo:block font-size="9px" font-family="Arial" >PROTEXURELAWYERS.COM / W</fo:block></fo:table-cell>
 					           </fo:table-row>
 					          </fo:table-body>
-					          </fo:table>	
+					          </fo:table> -->	
 					 <fo:block break-after="page" />
 					<fo:block margin-top="2mm">
 					
@@ -641,7 +671,7 @@
 							<fo:table-row>
 								<fo:table-cell>
 									<fo:block text-align="justify" font-size="10px" font-weight="bold" line-height="25pt">
-									3.&#160;&#160;Please remit payment <fo:inline text-decoration="underline"> prior </fo:inline> to effective date of your policy to Protexure Insurance Agency
+									3.&#160;&#160;Please remit payment <fo:inline text-decoration="underline"> prior </fo:inline> to effective date of your policy to Protexure Insurance
 									</fo:block>
 								</fo:table-cell>
 							</fo:table-row>
@@ -708,7 +738,7 @@
 					           </fo:table-row>
 					            					           
 					           <fo:table-row >
-					             <fo:table-cell padding-top="8pt" padding-left="4pt" text-align="justify"><fo:block font-size="11px" font-family="Arial">I, on behalf of the <xsl:value-of select="response/policy_freeform_01/data/AccountName" />, hereby accept the following terms offered by <fo:inline font-weight="bold"> ISMIE Mutual Insurance Company</fo:inline> and authorize <fo:inline font-weight="bold">Protexure Insurance Agency, Inc.</fo:inline> to order coverage, as noted below, on the firm’s behalf.</fo:block></fo:table-cell>
+					             <fo:table-cell padding-top="8pt" padding-left="4pt" text-align="justify"><fo:block font-size="11px" font-family="Arial">I, on behalf of the <xsl:value-of select="response/policy_freeform_01/data/AccountName" />, hereby accept the following terms offered by <fo:inline font-weight="bold"> ISMIE Mutual Insurance Company</fo:inline> and authorize <fo:inline font-weight="bold">Protexure Insurance,</fo:inline> to order coverage, as noted below, on the firm’s behalf.</fo:block></fo:table-cell>
 					             
 					           </fo:table-row>
 					            
@@ -812,14 +842,14 @@
 												           <fo:table-row>
 											             <fo:table-cell padding-top="4mm" padding-left="4pt" number-columns-spanned="3" text-align="justify">
 											             <fo:block font-size="11px" font-family="Arial" >
-											             As part of this quotation acceptance, I acknowledge that, after inquiry of each lawyer in the firm, there is no awareness of any claims, suit for fees, bar complaints or disciplinary actions and/or circumstances, acts, errors or omissions that might reasonably be expected to be the basis of a claim or suit which have not already been disclosed. I understand that a knowing misrepresentation in connection with such awareness could give rise to grounds for rescission of the policy being obtained.  I further understand that any such   matter would be excluded from coverage under the policy being obtained, and therefore should be immediately reported to my current carrier before expiration of that policy, to secure coverage for such potential claim under my former policy. I acknowledge that I have disclosed all predecessor firms to Protexure Insurance Agency and that I will hold the agency harmless for not disclosing all predecessor firms.
+											             As part of this quotation acceptance, I acknowledge that, after inquiry of each lawyer in the firm, there is no awareness of any claims, suit for fees, bar complaints or disciplinary actions and/or circumstances, acts, errors or omissions that might reasonably be expected to be the basis of a claim or suit which have not already been disclosed. I understand that a knowing misrepresentation in connection with such awareness could give rise to grounds for rescission of the policy being obtained.  I further understand that any such   matter would be excluded from coverage under the policy being obtained, and therefore should be immediately reported to my current carrier before expiration of that policy, to secure coverage for such potential claim under my former policy. I acknowledge that I have disclosed all predecessor firms to Protexure Insurance and that I will hold the agency harmless for not disclosing all predecessor firms.
 											             </fo:block>
 											             </fo:table-cell>
 											           </fo:table-row>
 											          <!--  <fo:table-row><fo:table-cell><fo:block>  &#160;&#160;</fo:block></fo:table-cell></fo:table-row>  -->
 												        <fo:table-row>
 											             <fo:table-cell padding-top="3mm" padding-left="4pt" number-columns-spanned="3" text-align="justify"><fo:block font-size="11px" font-family="Arial" >
-											            	I am aware that coverage is not bound until confirmation of coverage is received from the carrier, and an insurance policy is provided by Protexure Insurance Agency, Inc. In authorizing Protexure Insurance Agency, Inc. to order coverage, I agree to be responsible for any minimum premium payable to the insurance company once coverage is bound.
+											            	I am aware that coverage is not bound until confirmation of coverage is received from the carrier, and an insurance policy is provided by Protexure Insurance, In authorizing Protexure Insurance, to order coverage, I agree to be responsible for any minimum premium payable to the insurance company once coverage is bound.
 											             </fo:block>
 											             </fo:table-cell>
 											             
@@ -980,7 +1010,7 @@
 							</fo:table-body>
 						</fo:table>
 						<fo:block>
-						<fo:table>
+						<!-- <fo:table>
 							<fo:table-column/>
 							<fo:table-body>
 								<fo:table-row>
@@ -1009,7 +1039,7 @@
 									
 									</fo:table-row>
 							</fo:table-body>
-						</fo:table>
+						</fo:table> -->
 						</fo:block>
 						</xsl:if>
 						<fo:block break-after="page" />
@@ -1030,9 +1060,9 @@
 		   		 		<fo:table-row>
 		   		 			<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						            Protexure Insurance Agency, Inc. (Protexure) specializes in the insurance needs of smaller law firms. Established in 2010, Protexure is your comprehensive small law firm professional liability coverage solution. 
-						             </fo:block>
-						             </fo:table-cell>
+						            Protexure is a licensed insurance provider in all 50 states and Washington D.C., specializing in professional liability insurance for small and mid-sized law firms and professional liability coverage for small and mid-sized accounting firms nationwide. Backed by ISMIE Mutual Insurance Company, we provide direct professional liability policies as a Managing General Agency (MGA) in select states and offer an exclusive broker program to help partners deliver faster submissions, consistent underwriting, and competitive compensation. 
+						        </fo:block>
+						    </fo:table-cell>
 		   		 		</fo:table-row>
 		   		 		<fo:table-row>
 		   		 			<fo:table-cell><fo:block>&#160;</fo:block></fo:table-cell>
@@ -1043,9 +1073,9 @@
 		   		 		<fo:table-row>
 		   		 		<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						          For over 10 years Protexure Insurance Agency, Inc. has provided professional liability insurance to over 5,000 firms. Protexure Insurance Agency, Inc. and its founder, Kyle Nieman, have developed strong partnerships with quality insurance carriers.  Our program is designed to provide attorneys with quality coverage at an affordable price. 
-						             </fo:block>
-						            </fo:table-cell>
+						          We work closely with a network of AM Best “Excellent” or higher carriers to offer customized professional liability solutions that meet the unique needs of small and mid-sized law and accounting firms. Our policies provide comprehensive protection designed to safeguard your firm’s financial stability and professional reputation. 
+						        </fo:block>
+						 </fo:table-cell>
 		   		 		</fo:table-row><fo:table-row>
 		   		 			<fo:table-cell><fo:block>&#160;</fo:block></fo:table-cell>
 		   		 		</fo:table-row>
@@ -1055,7 +1085,7 @@
 		   		 		<fo:table-row>
 		   		 		<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						            At Protexure, we provide competitive and sustainable policy rates with the utmost professionalism that is among the best in the industry. Customer satisfaction begins with earning your trust. Our licensed professionals are here to partner with you every step of the way. 
+						            Our mission is to simplify the complex world of law firm and accountant professional liability insurance, delivering coverage that is transparent, tailored, and easy to implement. We understand the specific risks faced by small and mid-sized law and accounting practices, and our solutions are built to protect both your clients and your practice. 
 						             </fo:block>
 						             </fo:table-cell>
 		   		 		</fo:table-row>
@@ -1068,7 +1098,7 @@
 		   		 		<fo:table-row>
 		   		 		<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						            For the latest in news and information, visit us on the web at www.protexurelawyers.com 
+						            Protexure is proud to be part of the <fo:inline font-weight="bold">McGowan Companies</fo:inline> family 
 						             </fo:block>
 						             </fo:table-cell>
 		   		 		</fo:table-row>
@@ -1092,7 +1122,7 @@
 		   		 		<fo:table-row>
 		   		 			<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						            Founded in 1976, ISMIE has for more than 45 years led the Illinois medical professional liability (MPL) market and is recognized across the country for its integrity and performance.  
+						            With over 50 years of experience, ISMIE is a premier professional, property, reinsurance liability insurer with insurance products underwritten by ISMIE Mutual Insurance Company and excess and surplus insurance solutions through ISMIE Indemnity Company.  
 						             </fo:block>
 						             </fo:table-cell>
 		   		 		</fo:table-row>
@@ -1105,7 +1135,7 @@
 		   		 		<fo:table-row>
 		   		 		<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						          ISMIE has launched new affinity programs by expanding its offering of professional liability product lines. Following a very deliberate process of several years, ISMIE seized on an opportunity to expand its business to develop programs for Non-Medical Professional Liability (PL) customer groups. 
+						          With foundations in providing professional liability coverage, ISMIE has expanded insurance coverages to meet changing market demands by offering risk purchasing and risk retention groups, captive, and reinsurance solutions. 
 						             </fo:block>
 						            </fo:table-cell>
 		   		 		</fo:table-row>
@@ -1118,7 +1148,7 @@
 		   		 		<fo:table-row>
 		   		 		<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						           A core tenet of ISMIE is to serve policyholders by not only offering innovative and high-quality products and services, but also by providing an unyielding claims defense with proven litigation strategies tailored for each case. 
+						           ISMIE continues to push the boundaries in deepening it's policy coverage, by often upgrading standard policy terms with endorsements to offer the best in service professional liability insurance.  Visit ISMIE.com to learn more. 
 						             </fo:block>
 						             </fo:table-cell>
 		   		 		</fo:table-row>
@@ -1144,19 +1174,19 @@
 		   		 			<fo:table-cell><fo:block>&#160;</fo:block></fo:table-cell>
 		   		 		</fo:table-row>
 		   		 		<fo:table-row>
-		   		 		<fo:table-cell>
+		   		 			<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
-						           ISMIE has total assets greater than $1.35 billion, holds a policyholder surplus of $663 million, and is rated A- (Excellent) and Financial Size Category Class X according to A.M. Best. 
-						             </fo:block>
-						             </fo:table-cell>
+						           ISMIE maintains an  A- (Excellent) financial strength rating from AM Best with a stable outlook, reflecting robust risk-adjusted capitalization under Best’s Capital Adequacy Ratio (BCAR). 
+					             </fo:block>
+				             </fo:table-cell>
 		   		 		</fo:table-row>
-		   		 		<fo:table-row>
+		   		 		<!-- <fo:table-row>
 		   		 		<fo:table-cell>
    		 						<fo:block font-size="11px" font-family="Arial" text-align="justify">
 						           For more information about this company, log on to their web site: www.ISMIE.com.
 						             </fo:block>
 						             </fo:table-cell>
-		   		 		</fo:table-row>
+		   		 		</fo:table-row> -->
 		   		 	</fo:table-body>
 		   		 </fo:table>
 		   		<fo:block id="last-page" font-size="11px"/>	
