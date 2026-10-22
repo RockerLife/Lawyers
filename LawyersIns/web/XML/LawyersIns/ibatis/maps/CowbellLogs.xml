@@ -1,0 +1,73 @@
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="CowbellLogs">
+     <select id="findAll" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">select  *  from CowbellLogs</select>
+     <select id="findAllByPartialKey" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">select  *  from CowbellLogs</select>
+     <insert id="insert" parameterClass="java.util.HashMap">
+          insert into CowbellLogs(
+          <dynamic prepend=" ">
+               <isNotEmpty property="MarketableProductKey" prepend=",">MarketableProductKey</isNotEmpty>
+               <isNotEmpty property="PolicyKey" prepend=",">PolicyKey</isNotEmpty>
+               <isNotEmpty property="CreatedDate" prepend=",">CreatedDate</isNotEmpty>
+               <isNotEmpty property="CreatedBy" prepend=",">CreatedBy</isNotEmpty>
+               <isNotEmpty property="CowbellType" prepend=",">CowbellType</isNotEmpty>
+               <isNotEmpty property="CowbellData" prepend=",">CowbellData</isNotEmpty>
+               <isNotEmpty property="CowbellAccountId" prepend=",">CowbellAccountId</isNotEmpty>
+               <isNotEmpty property="CowbellQuoteId" prepend=",">CowbellQuoteId</isNotEmpty>
+               <isNotEmpty property="CowbellTotalPremium" prepend=",">CowbellTotalPremium</isNotEmpty>
+               <isNotEmpty property="CowbellStatus" prepend=",">CowbellStatus</isNotEmpty>
+               <isNotEmpty property="CowbellComment" prepend=",">CowbellComment</isNotEmpty>
+          </dynamic>
+          ) values (
+          <dynamic prepend=" ">
+               <isNotEmpty property="MarketableProductKey" prepend=",">#MarketableProductKey#</isNotEmpty>
+               <isNotEmpty property="PolicyKey" prepend=",">#PolicyKey#</isNotEmpty>
+               <isNotEmpty property="CreatedDate" prepend=",">#CreatedDate#</isNotEmpty>
+               <isNotEmpty property="CreatedBy" prepend=",">#CreatedBy#</isNotEmpty>
+               <isNotEmpty property="CowbellType" prepend=",">#CowbellType#</isNotEmpty>
+               <isNotEmpty property="CowbellData" prepend=",">#CowbellData#</isNotEmpty>
+               <isNotEmpty property="CowbellAccountId" prepend=",">#CowbellAccountId#</isNotEmpty>
+               <isNotEmpty property="CowbellQuoteId" prepend=",">#CowbellQuoteId#</isNotEmpty>
+               <isNotEmpty property="CowbellTotalPremium" prepend=",">#CowbellTotalPremium#</isNotEmpty>
+               <isNotEmpty property="CowbellStatus" prepend=",">#CowbellStatus#</isNotEmpty>
+               <isNotEmpty property="CowbellComment" prepend=",">#CowbellComment#</isNotEmpty>
+          </dynamic>
+          )
+          <selectKey resultClass="int" keyProperty="CowbellLogsKey">SELECT IDENT_CURRENT('CowbellLogs') as last_insert_id</selectKey>
+     </insert>
+     <select id="updateFindByKey" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">select CowbellLogsKey, MarketableProductKey, PolicyKey, CreatedDate, CreatedBy, CowbellType, CowbellData, CowbellAccountId, CowbellQuoteId, CowbellTotalPremium, CowbellStatus, CowbellComment from CowbellLogs where CowbellLogsKey = #CowbellLogsKey#</select>
+     <update id="update" parameterClass="java.util.HashMap">
+          update CowbellLogs set
+          <dynamic prepend=" ">
+               <isNotEmpty property="MarketableProductKey" prepend=",">MarketableProductKey = #MarketableProductKey#</isNotEmpty>
+               <isEmpty property="MarketableProductKey" prepend=",">MarketableProductKey = null</isEmpty>
+               <isNotEmpty property="PolicyKey" prepend=",">PolicyKey = #PolicyKey#</isNotEmpty>
+               <isEmpty property="PolicyKey" prepend=",">PolicyKey = null</isEmpty>
+               <isNotEmpty property="CreatedDate" prepend=",">CreatedDate = #CreatedDate#</isNotEmpty>
+               <isEmpty property="CreatedDate" prepend=",">CreatedDate = null</isEmpty>
+               <isNotEmpty property="CreatedBy" prepend=",">CreatedBy = #CreatedBy#</isNotEmpty>
+               <isEmpty property="CreatedBy" prepend=",">CreatedBy = null</isEmpty>
+               <isNotEmpty property="CowbellType" prepend=",">CowbellType = #CowbellType#</isNotEmpty>
+               <isEmpty property="CowbellType" prepend=",">CowbellType = null</isEmpty>
+               <isNotEmpty property="CowbellData" prepend=",">CowbellData = #CowbellData#</isNotEmpty>
+               <isEmpty property="CowbellData" prepend=",">CowbellData = null</isEmpty>
+               <isNotEmpty property="CowbellAccountId" prepend=",">CowbellAccountId = #CowbellAccountId#</isNotEmpty>
+               <isEmpty property="CowbellAccountId" prepend=",">CowbellAccountId = null</isEmpty>
+               <isNotEmpty property="CowbellQuoteId" prepend=",">CowbellQuoteId = #CowbellQuoteId#</isNotEmpty>
+               <isEmpty property="CowbellQuoteId" prepend=",">CowbellQuoteId = null</isEmpty>
+               <isNotEmpty property="CowbellTotalPremium" prepend=",">CowbellTotalPremium = #CowbellTotalPremium#</isNotEmpty>
+               <isEmpty property="CowbellTotalPremium" prepend=",">CowbellTotalPremium = null</isEmpty>
+               <isNotEmpty property="CowbellStatus" prepend=",">CowbellStatus = #CowbellStatus#</isNotEmpty>
+               <isEmpty property="CowbellStatus" prepend=",">CowbellStatus = null</isEmpty>
+               <isNotEmpty property="CowbellComment" prepend=",">CowbellComment = #CowbellComment#</isNotEmpty>
+               <isEmpty property="CowbellComment" prepend=",">CowbellComment = null</isEmpty>
+          </dynamic>
+          where CowbellLogsKey = #CowbellLogsKey#
+     </update>
+     <delete id="delete" parameterClass="java.util.HashMap">delete from CowbellLogs where CowbellLogsKey = #CowbellLogsKey#</delete>
+     <delete id="deleteAll" parameterClass="java.util.HashMap">delete from CowbellLogs</delete>
+     <delete id="deleteAllByPartialKey" parameterClass="java.util.HashMap">delete from CowbellLogs</delete>
+     <select id="findByKey" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">select CowbellLogsKey, MarketableProductKey, PolicyKey, CreatedDate, CreatedBy, CowbellType, CowbellData, CowbellAccountId, CowbellQuoteId, CowbellTotalPremium, CowbellStatus, CowbellComment from CowbellLogs where CowbellLogsKey = #CowbellLogsKey#</select>
+     <select id="search" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">select CowbellLogsKey, MarketableProductKey, PolicyKey, CreatedDate, CreatedBy, CowbellType, CowbellData, CowbellAccountId, CowbellQuoteId, CowbellTotalPremium, CowbellStatus, CowbellComment from CowbellLogs</select>
+</sqlMap>
+
