@@ -397,7 +397,7 @@ public class EPICDataUpdate {
 		servicingContactsJsonArray.put(servicingContactsJsonObject);
 		
 		servicingContactsJsonObject = new JSONObject();
-		servicingContactsJsonObject.put("employeeLookupCode", "NIEKY1");//Default Value 
+		servicingContactsJsonObject.put("employeeLookupCode", "BARCU1");//Default Value 
 		servicingContactsJsonObject.put("role", "Producer");//Default Value 
 		servicingContactsJsonObject.put("extensionData", emptyJsonObject);//emptyJsonObject
 		
