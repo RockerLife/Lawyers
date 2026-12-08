@@ -66,6 +66,7 @@ import org.zwobble.mammoth.Result;
 import com.fop.XML2PDF;
 import com.formgenerator.DownloadForm;
 import com.mail.MailSender;
+import com.manage.docmanagement.DocManagementUtil;
 import com.manage.managecomponent.components.ComponentImpl;
 import com.manage.managecomponent.components.ComponentResources;
 import com.manage.managecomponent.components.SetParametersForStoredProcedures;
@@ -81,7 +82,7 @@ import com.util.Constants;
 import com.util.Context;
 import com.util.DateUtils;
 import com.util.DocumentGenerationBO;
-import com.util.FileSystemDocumentStorage;
+//import com.util.FileSystemDocumentStorage;
 import com.util.HtmlConstants;
 import com.util.IContext;
 import com.util.InetLogger;
@@ -11015,6 +11016,7 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 	    		String workPhone = "";
 	    		String accountEmail = "";
 	    		String address1 = "";
+	    		String streetAddress = "";
 	    		String city = "";
 	    		String zip = "";
 	    		String countyDesc = "";
@@ -11026,8 +11028,8 @@ public static Object convertListDataToXML(Context ctx,String inputListName,Strin
 	    			Map getPolicyStatusList = (Map)getPolicyStatus.get(0);
 	    			accountName = (getPolicyStatusList.get("AccountName") == null ? "" : getPolicyStatusList.get("AccountName").toString());
 	    			accountEmail = (getPolicyStatusList.get("AccountEmail") == null ? "" : getPolicyStatusList.get("AccountEmail").toString());
-	    			address1 = (getPolicyStatusList.get("Address1") == null ? "" : getPolicyStatusList.get("Address1").toString());
-	    			city = (getPolicyStatusList.get("City") == null ? "" : getPolicyStatusList.get("City").toString());
+	    			streetAddress = (getPolicyStatusList.get("Street") == null ? "" : getPolicyStatusList.get("Street").toString());
+	    			address1 = (getPolicyStatusList.get("Address1") == null ? streetAddress : getPolicyStatusList.get("Address1").toString());city = (getPolicyStatusList.get("City") == null ? "" : getPolicyStatusList.get("City").toString());
 	    			stateCode = (getPolicyStatusList.get("StateCode") == null ? "" : getPolicyStatusList.get("StateCode").toString());
 	    			zip = (getPolicyStatusList.get("Zip") == null ? "" : getPolicyStatusList.get("Zip").toString());
 	    			zip += (getPolicyStatusList.get("Zip4") == null ? "" : "-"+getPolicyStatusList.get("Zip4").toString());
@@ -12094,7 +12096,7 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 	}
 	public static void ImageDownld(String fileURL){
 		File filedlt = null;
-		File downloadedLogo = null;
+//		File downloadedLogo = null;
 		FileOutputStream outputStream = null;
 		ByteArrayOutputStream bout = null;
 		
@@ -12105,14 +12107,18 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 			filedlt.delete();
 			}
 			
-			downloadedLogo = File.createTempFile("subproducer-logo-", ".img", new File(filePath));
-			String fileName = downloadedLogo.getAbsolutePath();
-			outputStream = new FileOutputStream(downloadedLogo);
 			
-			String baseDir = SystemProperties.getInstance().getString("document.storage.directory");
-			// Legacy: new DocManagementUtil().downloadDocFromSharePoint(...);
-			byte[] barr = FileSystemDocumentStorage.download(fileURL, baseDir, "Subproducer");
+			String fileName = filePath + fileURL.substring(fileURL.lastIndexOf("/") + 1, fileURL.length());
+			outputStream = new FileOutputStream(new File(fileName));
+
+			
+			String userName = (new DocumentManagment()).getUserName();
+			String password = (new DocumentManagment()).getUserPassword();
+			String domain = (new DocumentManagment()).getDomainName();
+			String baseDir = (new DocumentManagment()).getSharePointBaseDirectory();
 	
+			byte[] barr = new DocManagementUtil().downloadDocFromSharePoint(fileURL,
+					userName, password, domain);
 			if(barr != null){
 			bout = new ByteArrayOutputStream();
 			bout.write(barr);
@@ -12154,9 +12160,7 @@ public  String generateThanksLetterBodySubProducerFlow(IContext ctx) throws Exce
 					bout.close();
 					bout = null;
 				}
-				if(downloadedLogo != null){
-					downloadedLogo.delete();
-				}
+			
 				filedlt=null;
 			}catch(Exception e){
 				logger.error("Unexpected error", e);

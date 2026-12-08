@@ -1370,7 +1370,7 @@
         -->  
          
          
-            <xsl:if test="(response/isBeforeLitigation='N') and  (response/firm_freeform_01/data/IsAOPChange != 'N') ">
+           <!--  <xsl:if test="(response/isBeforeLitigation='N') and  (response/firm_freeform_01/data/IsAOPChange != 'N') "> -->
         
                   <fo:block font-size="10px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" space-after="4mm">
                     <!-- Please complete the following plaintiff litigation on providing the approximate largest case size for the past fiscal year  for each area of the firm's
@@ -1737,7 +1737,7 @@
 						</fo:table>
                 </fo:block>
                
-         </xsl:if>
+     <!--     </xsl:if> -->
           <fo:block>
             
 			   

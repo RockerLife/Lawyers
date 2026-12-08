@@ -2631,8 +2631,6 @@ public class LawyersValidationUtils {
 
 			newCtx.setProject(ctx.getProject());
 			newCtx.putAll(ctx);
-
-			String stateCode = newCtx.get("StateCode").toString();
 			
 			Object objQuoteExp = RuleUtils.executeRule(ctx,"LawyersRule.validateCowbellPolicyEffDate75Days");
 			boolean flag = false;
@@ -2640,21 +2638,36 @@ public class LawyersValidationUtils {
 				flag = (Boolean) objQuoteExp;
 			
 			if (!flag){
-				if("AZ#CA#CO#CT#FL#GA#ID#IL#IN#KS#MI#MO#NV#NJ#NC#OH#PA#TN#TX#UT#VA#WI#MA#MN".contains(stateCode) && (newCtx.get("CowbellQuoteResult") == null || "".equals(newCtx.get("CowbellQuoteResult").toString()))){
 				
-					List brokeragePolicyList = (List)SqlResources.getSqlMapProcessor(newCtx).select("SqlStmts.UserStatementManualBoQueriescheckSendCowbellEmail", newCtx);
-					if(!brokeragePolicyList.isEmpty() && brokeragePolicyList.size() > 0) {
-						Map brokeragePolicyData = (Map)brokeragePolicyList.get(0);
+				String statusKey = newCtx.get("StatusKey").toString();
+				
+				String stateCode = newCtx.get("StateCode").toString();
+				
+				newCtx.put("CowbellQuoteResult", "Sucesss");
+				
+				List cowbellQuoteDataList = (List)SqlResources.getSqlMapProcessor(newCtx).select("SqlStmts.UserStatementManualBoQueriesgetCowbellQuoteData", newCtx);
+				
+				if("AZ#CA#CO#CT#FL#GA#ID#IL#IN#KS#MI#MO#NV#NJ#NC#OH#PA#TN#TX#UT#VA#WI#MA#MN".contains(stateCode) && (cowbellQuoteDataList.isEmpty() || cowbellQuoteDataList.size() == 0)){
+				
+					if(newCtx.get("ProducerCode") == null || "".equals(newCtx.get("ProducerCode").toString())) {
 						
-						Calendar calendarBPE = Calendar.getInstance();
-						Date dateBPE = new SimpleDateFormat("yyyy-MM-dd").parse(brokeragePolicyData.get("BrokerPolicyExpirationDate").toString());
-						calendarBPE.setTime(dateBPE);
-						
-						if(Calendar.getInstance().after(calendarBPE)){
-							return true;
+						if("2".equals(statusKey) || "9".equals(statusKey) || "10".equals(statusKey)) {
+							
+							List brokeragePolicyList = (List)SqlResources.getSqlMapProcessor(newCtx).select("SqlStmts.UserStatementManualBoQueriescheckSendCowbellEmail", newCtx);
+							if(!brokeragePolicyList.isEmpty() && brokeragePolicyList.size() > 0) {
+								Map brokeragePolicyData = (Map)brokeragePolicyList.get(0);
+								
+								Calendar calendarBPE = Calendar.getInstance();
+								Date dateBPE = new SimpleDateFormat("yyyy-MM-dd").parse(brokeragePolicyData.get("BrokerPolicyExpirationDate").toString());
+								calendarBPE.setTime(dateBPE);
+								
+								if(Calendar.getInstance().after(calendarBPE)){
+									return true;
+								}
+							} else {
+								return true;
+							}
 						}
-					} else {
-						return true;
 					}
 				}
 			}

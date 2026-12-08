@@ -308,9 +308,7 @@ public abstract class ComponentProcessServlet extends HttpServlet{
 		if(context.getAttribute("ZohoAccessToken") != null && !"".equals(context.getAttribute("ZohoAccessToken"))){
 			ctx.put("isZohoAccessToken", context.getAttribute("ZohoAccessToken"));
 		}
-//		if(context.getAttribute("CowbellAccessToken") != null && !"".equals(context.getAttribute("CowbellAccessToken"))){
-//			ctx.put("isCowbellAccessToken", context.getAttribute("CowbellAccessToken"));
-//		}
+
 		try{
 			HttpSession session = request.getSession();
 
@@ -327,7 +325,7 @@ public abstract class ComponentProcessServlet extends HttpServlet{
 					return;
 				}
 				
-//				  if("lawyersrep".equals(action)){ ctx.put("IS_SESSION_NEW", "Y"); }
+				  if("lawyersrep".equals(action)){ ctx.put("IS_SESSION_NEW", "Y"); }
 				 
 				/*if(action == null || (!"ManageIndex".equals(action) && !"userRoles".equals(action) && !"TestWebService".equals(action)
 						&& !"JitWSTestHarness".equals(action)  && !"payment".equals(action) && !"bgOneWSTestHarness".equals(action))){

@@ -246,7 +246,7 @@ public class CowbellDataUpdate {
 	        			float cowbellTotalPremium = cowbellQuote.getLong("totalPremium");
 	        			setSucesssLogsData(newCtx, cowbellType, cowbellData, cowbellAccountId, cowbellQuoteId, cowbellTotalPremium, cowbellComment);
 	        		}
-	                ctx.put("CowbellQuoteResult", "Sucesss");
+//	                ctx.put("CowbellQuoteResult", "Sucesss");
 	                ctx.put("CowbellAccessToken", authtoken);
 				}
 			} else {
@@ -270,6 +270,7 @@ public class CowbellDataUpdate {
 			newCtx.setProject(ctx.getProject());
 			newCtx.putAll(ctx);
 			newCtx.put("MarketableProductKey", 2);
+			newCtx.put("CowbellQuoteResult", "Sucesss");
 
 			List cowbellQuoteDataList = (List)SqlResources.getSqlMapProcessor(newCtx).select("SqlStmts.UserStatementManualBoQueriesgetCowbellQuoteData", newCtx);
 			
@@ -279,12 +280,12 @@ public class CowbellDataUpdate {
 				
 				HashMap insertData = new HashMap();
 				insertData.putAll(cowbellQuoteDataData);
+				String policyKey = ""+newCtx.get("PolicyKey");
 				
-				String authtoken = "" + newCtx.get("CowbellAccessToken");//If you don't have a authtoken please refer this wiki https://zohocrmapi.wiki.zoho.com/using-authtoken.html
+				String authtoken = (newCtx.get("CowbellAccessToken") == null || "".equals(newCtx.get("CowbellAccessToken").toString())) ? "Bearer " + generateCowbellAccessToken(policyKey) : newCtx.get("CowbellAccessToken").toString();     //If you don't have a authtoken please refer this wiki https://zohocrmapi.wiki.zoho.com/using-authtoken.html
 			
 				String webServiceURL = SystemProperties.getInstance().getString("appl.LawyersIns.cowbell.webserviceurl");
 				String userAgentKey = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/65.0.3325.181 Safari/537.36";
-				String policyKey = ""+newCtx.get("PolicyKey");
 				String quoteNumber = ""+newCtx.get("QuoteNumber");
 				
 				String cowbellType = "Download Quote";

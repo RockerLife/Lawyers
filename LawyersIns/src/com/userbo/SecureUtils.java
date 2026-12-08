@@ -13,11 +13,6 @@ import javax.servlet.http.HttpSession;
 import com.manage.managecomponent.components.SetParametersForStoredProcedures;
 import com.manage.managemetadata.functions.commonfunctions.RuleUtils;
 import com.ormapping.ibatis.SqlResources;
-import com.osi.ws.client.objects.Privileges;
-import com.osi.ws.client.objects.QuestionAnswers;
-import com.osi.ws.client.objects.SecureOneWSSoap11BindingStub;
-import com.osi.ws.client.objects.UserDetails;
-import com.osi.ws.client.objects.UserRole;
 import com.util.Context;
 import com.util.IContext;
 import com.util.InetLogger;
@@ -25,70 +20,29 @@ import com.util.SystemProperties;
 
 public class SecureUtils {
 
-	private static final String ERROR_STRING = "Error:Old Password is not correct";
-	private static final String STRING_TRUE = "true";
 	private static InetLogger logger = InetLogger.getInetLogger(SecureUtils.class);
 
 	public void saveRegistrationInfo(IContext ctx) throws Exception {
 		try {
-
-			String endPointUrl = null;
-			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
-
-			if (endPointUrl == null)
-				return;
-
-			String ProducerCode = ctx.get("ProducerCode") != null ? ctx.get("ProducerCode").toString() : "";
-			logger.debug("Creating user for producer code " + ProducerCode);
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			String result = bindingStub.createUser(ctx.get("AccountEmail")
-					.toString().trim(), null, null, ctx.get("firstname")
-					.toString().trim(), null, ctx.get("lastname").toString()
-					.trim(), null, ctx.get("AccountEmail").toString().trim(),
-					ctx.get("WorkPhone").toString().trim(), null, null, null,
-					null, null, null, null, null, null, 3, 5,
-					"Insured Organization", ctx.get("PassWord").toString().trim(), ProducerCode);
-
-			logger.debug("Create user request succeeded: " + "true".equalsIgnoreCase(result));
-
-			if ("true".equalsIgnoreCase(result)) {
-				Boolean isUserUpdated = bindingStub.updateUserProfile(ctx.get(
-						"AccountEmail").toString().trim(), null, null, ctx.get(
-						"firstname").toString().trim(), null, ctx.get(
-						"lastname").toString().trim(), "", ctx.get(
-						"AccountEmail").toString().trim(), ctx.get("WorkPhone")
-						.toString().trim(), null, null, "Y", Integer
-						.parseInt(ctx.get("ChallengeQuesID").toString()), 0, 0,
-						ctx.get("ChallengeAns1").toString().trim(), null, null,
-						null, null, null, null, null, null, null, true, ctx
-								.get("AccountEmail").toString().trim());
-
-				if (isUserUpdated) {
-					ctx.put("userSaved", "Y");
-					logger.debug("Is User updated -- " + isUserUpdated);
-					logger.debug("User has been created and Updated---- ");
-				} else {
-					ctx.put("userSaved", "N");
-					logger.debug("Is User updated -- " + isUserUpdated);
-					logger.debug("User has not been Updated---- ");
-				}
-			} else {
-				if (result.startsWith("An error occurred while adding a new user"))
-					result = "You have not been registered, please contact 1-877-569-4111 for any assistance";
-
+			String url = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			String login = ctx.get("AccountEmail").toString().trim();
+			String first = ctx.get("firstname").toString().trim();
+			String last = ctx.get("lastname").toString().trim();
+			String phone = ctx.get("WorkPhone").toString().trim();
+			String result = SecureOneRestLogin.write(url, "create", "strAlsId", login, "firstName", first,
+					"lastName", last, "email", login, "phone", phone, "password", ctx.get("PassWord").toString(),
+					"producerCode", ctx.get("ProducerCode") == null ? "" : ctx.get("ProducerCode").toString()).getString("data");
+			if (!"true".equalsIgnoreCase(result)) {
 				LawyersUtils.populateError(ctx, "Registration", result);
 				ctx.put("userSaved", "N");
-				logger.debug("User has not been created ---- ");
+				return;
 			}
-
+			boolean updated = Boolean.parseBoolean(SecureOneRestLogin.write(url, "profile", "strAlsId", login,
+					"firstName", first, "lastName", last, "email", login, "phone", phone,
+					"questionId", ctx.get("ChallengeQuesID").toString(), "answer", ctx.get("ChallengeAns1").toString().trim()).getString("data"));
+			ctx.put("userSaved", updated ? "Y" : "N");
 		} catch (Exception e) {
-			LawyersUtils.populateError(ctx, "AccountEmail",
-					"Please contact 1-877-569-4111 for assistance");
+			LawyersUtils.populateError(ctx, "AccountEmail", "Please contact 1-877-569-4111 for assistance");
 			ctx.put("userSaved", "N");
 			logger.error("Unable to create user", e);
 		}
@@ -98,28 +52,14 @@ public class SecureUtils {
 
 		try {
 
-			String endPointUrl = null;
-			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
-
-			if (endPointUrl == null)
-				return;
-
-			logger.debug("Going to validate user ---");
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			// SecureOneWSSoap11BindingStub bindingStub = null;
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			String result = bindingStub.isUserAuthenticate(ctx.get(
-					"AccountEmail").toString(), ctx.get("PassWord").toString());
-
-			logger.debug("Result -- " + result);
-			//result="true";
-			boolean isPrimary = false;
-			UserRole userRole = null;
-
+			String endPointUrl = SystemProperties.getInstance().getString(
+					"appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			if (endPointUrl == null) throw new IllegalStateException("SecureOne REST URL is missing");
+			org.json.JSONObject login = SecureOneRestLogin.authenticate(endPointUrl,
+					ctx.get("AccountEmail").toString(), ctx.get("PassWord").toString());
+			String result = login == null ? "false" : "true";
+			String primaryRoleName = login == null || login.isNull("primaryRoleName") ? null : login.getString("primaryRoleName");
+			boolean isPrimary = primaryRoleName != null && !primaryRoleName.isEmpty();
 			if ("true".equalsIgnoreCase(result)) {
 				
 				HttpServletRequest req = (HttpServletRequest) ctx.get("DocumentRequest");
@@ -132,65 +72,51 @@ public class SecureUtils {
 				
 				LawyersUtils.updateLoginDetalis(ctx);
 
-				UserRole[] roles = bindingStub.getUserRole(ctx.get("AccountEmail").toString());
-				UserDetails userDetail = bindingStub.getUserDetail(ctx.get("AccountEmail").toString());
-				
-				if (roles != null) {
-					for (int i = 0; i < roles.length; i++) {
-						userRole = roles[i];
-						if ("Y".equals(userRole.getIsprimary())) {
-							isPrimary = true;
-							break;
-						}
-					}
-				}
+				org.json.JSONObject userDetail = login.getJSONObject("user");
 
 				if (isPrimary) {
 					// String email = ctx.get("AccountEmail").toString();
 					//					
 					// if(email.indexOf('@') >0)
 					// email = email.substring(0,email.indexOf('@'));
-					ctx.put("UserRoleName", userRole.getBus_role_nme());
-					String fstName = userDetail.getFst_nme().trim();
-					String lstName = userDetail.getLst_nme().trim();
+					ctx.put("UserRoleName", primaryRoleName);
+					String fstName = userDetail.getString("fst_nme").trim();
+					String lstName = userDetail.getString("lst_nme").trim();
 					String agentName = fstName + " " + lstName;
 					
-					if ("AccountRep".equalsIgnoreCase(userRole.getBus_role_nme())) {
+					if ("AccountRep".equalsIgnoreCase(primaryRoleName)) {
 						// ctx.put("LastUpdateUserID", email);
 						ctx.put("User", "Agent");
 						ctx.put("role_id", SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".accountrep"));
 						ctx.put("AgentName",agentName);
-					} else if ("Mgt".equalsIgnoreCase(userRole.getBus_role_nme())) {
+					} else if ("Mgt".equalsIgnoreCase(primaryRoleName)) {
 						// ctx.put("LastUpdateUserID", email);
 						ctx.put("User", "Agent");
 						ctx.put("role_id", SystemProperties.getInstance().getString(
 										"appl." + ctx.getProject()+ ".management"));
 						
 							ctx.put("AgentName",agentName);
-					} else if ("Crum&Foster".equalsIgnoreCase(userRole
-							.getBus_role_nme())) {
+					} else if ("Crum&Foster".equalsIgnoreCase(primaryRoleName)) {
 						// ctx.put("LastUpdateUserID", email);
 						ctx.put("User", "Agent");
 						ctx.put("role_id", SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".crumfoster"));
 						ctx.put("AgentName",agentName);
-					} else if ("OtherMgt".equalsIgnoreCase(userRole.getBus_role_nme())) {				// ctx.put("LastUpdateUserID", email);
+					} else if ("OtherMgt".equalsIgnoreCase(primaryRoleName)) {				// ctx.put("LastUpdateUserID", email);
 						ctx.put("User", "Agent");
 						ctx.put("role_id", SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".othermanagement"));
 						ctx.put("AgentName",agentName);
-					} else if ("Agent".equalsIgnoreCase(userRole.getBus_role_nme())) {
+					} else if ("Agent".equalsIgnoreCase(primaryRoleName)) {
 						// ctx.put("LastUpdateUserID", email);
 						ctx.put("User", "Agent");
 						ctx.put("role_id", SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".accountrep"));
 						ctx.put("AgentName",agentName);
 					} 
-					else if ("UnderWriter".equalsIgnoreCase(userRole
-							.getBus_role_nme())) {
+					else if ("UnderWriter".equalsIgnoreCase(primaryRoleName)) {
 						ctx.put("User", "Agent");
 						ctx.put("role_id",SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".underwriter"));
 						ctx.put("AgentName",agentName);
 					}
-					else if ("Subproducer".equalsIgnoreCase(userRole
-							.getBus_role_nme())) {
+					else if ("Subproducer".equalsIgnoreCase(primaryRoleName)) {
 						ctx.put("User", "Agent");
 						ctx.put("role_id",SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".Subproducer"));
 						
@@ -198,7 +124,7 @@ public class SecureUtils {
 //				        HttpSession sess = req.getSession();
 				        /*sess.setAttribute("ProducerCode","P0000001");
 				        sess.setAttribute("ProducerCodefilter","P0000001");*/
-						String ProducerCode = userDetail.getPrdcr_cde();	
+						String ProducerCode = userDetail.optString("prdcr_cde", "");
 						ctx.put("AgentName",agentName);
 						
 						ctx.put("ProducerCode",ProducerCode);
@@ -206,19 +132,17 @@ public class SecureUtils {
 						logger.debug("Producer Code for SubProducer ---" + ProducerCode);
 						
 					}
-					else if ("ISMIE".equalsIgnoreCase(userRole
-							.getBus_role_nme())) {
+					else if ("ISMIE".equalsIgnoreCase(primaryRoleName)) {
 						ctx.put("User", "Agent");
 						ctx.put("role_id",SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".ISMIE"));
 						ctx.put("AgentName",agentName);
 					}
-					else if ("hanover".equalsIgnoreCase(userRole
-							.getBus_role_nme())) {
+					else if ("hanover".equalsIgnoreCase(primaryRoleName)) {
 						ctx.put("User", "Agent");
 						ctx.put("role_id",SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".hanover"));
 						ctx.put("AgentName",agentName);
 					}
-					else if ("Insured".equalsIgnoreCase(userRole.getBus_role_nme())) {
+					else if ("Insured".equalsIgnoreCase(primaryRoleName)) {
 						ctx.put("User", "insured");
 						ctx.put("role_id",SystemProperties.getInstance().getString("appl." + ctx.getProject()+ ".insured"));
 					/*	HttpServletRequest req = (HttpServletRequest)ctx.get("DocumentRequest");
@@ -231,8 +155,8 @@ public class SecureUtils {
 					else
 						LawyersUtils.populateError(ctx, "AccountEmail","Role is not defined for email id");
 					
-					//if(!"Insured".equalsIgnoreCase(userRole.getBus_role_nme()) || !"Crum&Foster".equalsIgnoreCase(userRole.getBus_role_nme())){
-						if(!"Insured".equalsIgnoreCase(userRole.getBus_role_nme())){
+					//if(!"Insured".equalsIgnoreCase(primaryRoleName) || !"Crum&Foster".equalsIgnoreCase(primaryRoleName)){
+						if(!"Insured".equalsIgnoreCase(primaryRoleName)){
 						try	{
 							new SetParametersForStoredProcedures().setParametersInContext(ctx, "ProducerCode,AccountEmail,AgentName");
 						SqlResources.getSqlMapProcessor(ctx).update("FirmLW.ManageUserDetails_p", ctx);
@@ -332,37 +256,31 @@ public class SecureUtils {
 
 			String endPointUrl = null;
 			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
+					"appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
 
 			if (endPointUrl == null)
-				return;
+				throw new IllegalStateException("SecureOne REST URL is missing");
 
 			logger.debug("Going to get privilage ---");
 
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			// SecureOneWSSoap11BindingStub bindingStub = null;
-
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			Privileges[] privileges = bindingStub.getPrivileges(ctx.get(
-					"AccountEmail").toString());
-			if (privileges == null)
-				return;
+			org.json.JSONObject response = SecureOneRestLogin.lookup(endPointUrl, "privileges",
+					"strAlsId", ctx.get("AccountEmail").toString());
+			if (response == null)
+				throw new IllegalStateException("SecureOne privilege lookup returned no user");
+			org.json.JSONArray privileges = response.getJSONArray("data");
 
 			List privilagesList = new ArrayList();
-			Privileges privilege = null;
-			for (int i = 0; i < privileges.length; i++) {				
-				privilege = privileges[i];
+			org.json.JSONObject privilege = null;
+			for (int i = 0; i < privileges.length(); i++) {
+				privilege = privileges.getJSONObject(i);
 				Map mapPrivilege = new HashMap();
-				mapPrivilege.put("rescr_url", privilege.getRescr_url()
+				mapPrivilege.put("rescr_url", privilege.optString("rescr_url", "")
 						+ "?User=" + ctx.get("User").toString() + "&role_id="
 						+ ctx.get("role_id").toString() + "&AccountEmail="
 						+ ctx.get("AccountEmail").toString() + "&UserLoginKey="
 						+ ctx.get("UserLoginKey").toString() + "&jsessionid="
 						+ ctx.get("jsessionid"));
-				mapPrivilege.put("rescr_shrt_nme", privilege
-						.getRescr_shrt_nme());
+				mapPrivilege.put("rescr_shrt_nme", privilege.optString("rescr_shrt_nme", ""));
 				privilagesList.add(mapPrivilege);
 			}
 
@@ -371,6 +289,7 @@ public class SecureUtils {
 			logger.debug("Privilage has been got---");
 
 		} catch (Exception e) {
+			logger.error("Unable to load SecureOne privileges", e);
 
 			/**
 			 * This code is to be used when secure one is down
@@ -460,56 +379,16 @@ public class SecureUtils {
 	}
 
 	public void changePassword(IContext ctx) throws Exception {
-
 		try {
-
-			String endPointUrl = null;
-			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
-
-			if (endPointUrl == null)
-				return;
-
-			logger.debug("Going to change password ---");
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			String loginId = LawyersUtils.getLoginID(ctx);
-
-			// String pwdChanged = bindingStub.changePassword(ctx.get(
-			// "AccountEmail").toString(), ctx.get("old_pwd").toString(),
-			// ctx.get("new_pwd").toString(), ctx.get("re_new_pwd")
-			// .toString());
-
-			String pwdChanged = bindingStub.changePassword(ctx.get(
-					"SecureLoginId").toString(), ctx.get(
-					"old_pwd").toString(), ctx.get("new_pwd").toString(), ctx
-					.get("re_new_pwd").toString());
-
-			logger.debug("Result from web service - " + pwdChanged);
-
-			// Error:Old Password is not correct true
-
-			if (pwdChanged.indexOf("Error") != -1
-					|| pwdChanged.equals(ERROR_STRING)) {
-				LawyersUtils.populateError(ctx, "old_pwd",
-						"Old Password is not correct");
-				logger.debug("Password has not been changed---");
-			}
-			if (pwdChanged.indexOf("Error") == -1
-					|| pwdChanged.equals(STRING_TRUE)) {
-				logger.debug("Password has  been changed---");
-			}
-
+			String url = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			String result = SecureOneRestLogin.write(url, "password/change",
+					"strAlsId", ctx.get("SecureLoginId").toString(), "oldPassword", ctx.get("old_pwd").toString(),
+					"newPassword", ctx.get("new_pwd").toString(), "reenteredPassword", ctx.get("re_new_pwd").toString()).getString("data");
+			if (!"true".equalsIgnoreCase(result)) LawyersUtils.populateError(ctx, "old_pwd", result);
 		} catch (Exception e) {
-
-			LawyersUtils.populateError(ctx, "old_pwd",
-					"Please contact 1-877-569-4111 for assistance");
+			LawyersUtils.populateError(ctx, "old_pwd", "Please contact 1-877-569-4111 for assistance");
 			logger.error("Unable to change password", e);
 		}
-
 	}
 
 	public void getSecurityData(IContext ctx) throws Exception {
@@ -518,26 +397,24 @@ public class SecureUtils {
 
 			String endPointUrl = null;
 			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
+					"appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
 
 			if (endPointUrl == null)
 				return;
 
 			logger.debug("Going to get security data ---");
 
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			QuestionAnswers qesans = bindingStub.getChanllengingQuesAns(ctx
-					.get("AccountEmail").toString());
+			org.json.JSONObject response = SecureOneRestLogin.lookup(endPointUrl, "challenge",
+					"strAlsId", ctx.get("AccountEmail").toString());
+			org.json.JSONObject qesans = response == null ? null : response.getJSONObject("data");
 
 			if (qesans == null)
 				LawyersUtils.populateError(ctx, "old_pwd",
 						"Security question is not defined.");
 
-			ctx.put("chlng_qns1", qesans.getQues1());
-			ctx.put("db_chlng_ans1", qesans.getAns1());
+			if (qesans == null) return;
+			ctx.put("chlng_qns1", qesans.optString("ques1", ""));
+			ctx.put("db_chlng_ans1", qesans.optString("ans1", ""));
 
 			logger.debug("Security data has been got---");
 
@@ -567,22 +444,15 @@ public class SecureUtils {
 
 			String endPointUrl = null;
 			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
+					"appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
 
 			if (endPointUrl == null)
 				return;
 
 			logger.debug("Going to validate AccountEmail ---");
 
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			// UserDetails userDetails = bindingStub.getUserDetail(ctx.get(
-			// "AccountEmail").toString());
-
-			UserDetails userDetails = bindingStub.getUserDetail(ctx.get(
-					"AccountEmail").toString());
+			org.json.JSONObject userDetails = SecureOneRestLogin.lookup(endPointUrl, "user",
+					"strAlsId", ctx.get("AccountEmail").toString());
 
 			if (userDetails == null) {
 				LawyersUtils
@@ -592,8 +462,8 @@ public class SecureUtils {
 			}
 
 			if (userDetails != null) {
-				QuestionAnswers qesans = bindingStub.getChanllengingQuesAns(ctx
-						.get("AccountEmail").toString());
+				org.json.JSONObject qesans = SecureOneRestLogin.lookup(endPointUrl, "challenge",
+						"strAlsId", ctx.get("AccountEmail").toString());
 
 				if (qesans == null)
 					LawyersUtils.populateError(ctx, "AccountEmail",
@@ -634,107 +504,38 @@ public class SecureUtils {
 	}
 
 	public void resetSecurityData(IContext ctx) throws Exception {
-
 		try {
-
-			String endPointUrl = null;
-			String username = null;
-			String password = null;
-			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
-
-			if (endPointUrl == null)
-				return;
-
-			logger.debug("Going to reset password ---");
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			username = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.UserName");
-
-			password = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.PassWord");
-
-			// Boolean pwdChanged = bindingStub.resetPassword(ctx.get(
-			// "AccountEmail").toString());
-
-//			String pwdChanged = bindingStub.resetPasswordSecured(username,
-//					password, ctx.get("AccountEmail").toString());
-			boolean pwdChanged = bindingStub.resetPassword(ctx.get("AccountEmail").toString());
-
-			logger.debug("Password has been reset---");
-
+			String url = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			String result = SecureOneRestLogin.write(url, "password/reset", "strAlsId", ctx.get("AccountEmail").toString()).getString("data");
+			if (!"true".equalsIgnoreCase(result)) LawyersUtils.populateError(ctx, "old_pwd", "Unable to reset password.");
 		} catch (Exception e) {
-
-			LawyersUtils.populateError(ctx, "old_pwd",
-					"Please contact 1-877-569-4111 for assistance");
+			LawyersUtils.populateError(ctx, "old_pwd", "Please contact 1-877-569-4111 for assistance");
 			logger.error("Unable to reset password", e);
 		}
-
 	}
 
 	public void updateRegistartionInfo(IContext ctx) throws Exception {
 		try {
-
-			String endPointUrl = null;
-			endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
-
-			if (endPointUrl == null)
-				return;
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-
-			if (ctx.get("LoginID") != null
-					&& !"".equals(ctx.get("LoginID").toString())) {
-
-				QuestionAnswers qas = bindingStub.getChanllengingQuesAns(ctx
-						.get("LoginID").toString().trim());
-
-				UserDetails userDetails = bindingStub.getUserDetail(ctx.get(
-						"LoginID").toString());
-
-				Context newCtx = new Context();
-				newCtx.put("LoginID", ctx.get("LoginID"));
-				newCtx.put("firstname", userDetails.getFst_nme());
-				newCtx.put("lastname", userDetails.getLst_nme());
-				newCtx.put("AccountEmail", ctx.get("AccountEmail"));
-				newCtx.put("WorkPhone", userDetails.getBus_ph_nbr());
-
-				List questionList = new QuestionDropdown().getDropDownData(ctx,
-						"");
-				int questionId = getQuestionId(questionList, qas.getQues1());
-				if (questionId > 0) {
-
-					Boolean isUserUpdated = bindingStub.updateUserProfile(
-							newCtx.get("LoginID").toString().trim(), null,
-							null, newCtx.get("firstname").toString().trim(),
-							null, newCtx.get("lastname").toString().trim(), "",
-							newCtx.get("AccountEmail").toString().trim(),
-							newCtx.get("WorkPhone").toString().trim(), null,
-							null, "Y", questionId, 0, 0, qas.getAns1().trim(),
-							null, null, null, null, null, null, null, null,
-							null, true, ctx.get("LoginID").toString().trim());
-
-					if (isUserUpdated) {
-						logger.debug("User has been updated");
-					} else {
-						logger.debug("Cannot update user Info");
-					}
-				}
+			if (ctx.get("LoginID") == null || ctx.get("LoginID").toString().isEmpty()) return;
+			String url = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			String login = ctx.get("LoginID").toString().trim();
+			org.json.JSONObject challenge = SecureOneRestLogin.lookup(url, "challenge", "strAlsId", login);
+			org.json.JSONObject detail = SecureOneRestLogin.lookup(url, "user", "strAlsId", login);
+			if (challenge == null || detail == null) return;
+			org.json.JSONObject answers = challenge.getJSONObject("data");
+			org.json.JSONObject user = detail.getJSONObject("user");
+			int questionId = getQuestionId(new QuestionDropdown().getDropDownData(ctx, ""), answers.optString("ques1", ""));
+			if (questionId > 0) {
+				String result = SecureOneRestLogin.write(url, "profile", "strAlsId", login,
+						"firstName", user.getString("fst_nme"), "lastName", user.getString("lst_nme"),
+						"email", ctx.get("AccountEmail").toString().trim(), "phone", user.getString("bus_ph_nbr"),
+						"questionId", Integer.toString(questionId), "answer", answers.getString("ans1")).getString("data");
+				if (!"true".equalsIgnoreCase(result)) logger.warn("Cannot update user Info");
 			}
 		} catch (Exception e) {
-			LawyersUtils.populateError(ctx, "AccountEmail",
-					"Please contact 1-877-569-4111 for assistance");
+			LawyersUtils.populateError(ctx, "AccountEmail", "Please contact 1-877-569-4111 for assistance");
 			logger.error("Unable to update user", e);
-
 		}
-
 	}
 
 	private int getQuestionId(List questionList, String question) {
@@ -757,76 +558,36 @@ public class SecureUtils {
 		return questionid;
 	}
 	
-	public void resetPasswordInSecureOne(IContext ctx) throws Exception{
-		logger.debug("Goint to reset password");
+	public void resetPasswordInSecureOne(IContext ctx) throws Exception {
 		try {
 			ctx.remove("IsResetPassword");
 			ctx.remove("AccountEmail_Secure");
-			String endPointUrl = SystemProperties.getInstance().getString(
-					"appl." + ctx.getProject() + ".webserviceurl.SecureOne");
-
-			if (endPointUrl == null)
-				return;
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,
-					endPointUrl);
-			
-			String loginID = ctx.get("LoginID") != null ? ctx.get("LoginID").toString() : "";
-			logger.debug("Resetting password for requested login");
-			
-			if (!"".equals(ctx.get("LoginID").toString())) {
-				
-				boolean resetPassword= bindingStub.resetPassword(loginID);
-				if(resetPassword){
-					 logger.debug("Going to get User Details");
-					 UserDetails ud= bindingStub.getUserDetail(loginID);
-					 String accountEmail = ud.getEmail_add();
-					 ctx.put("AccountEmail_Secure", accountEmail);
-					 ctx.put("IsResetPassword", "Yes");
-					 logger.debug("User Details has been got");
-				}
+			String login = ctx.get("LoginID") == null ? "" : ctx.get("LoginID").toString();
+			if (login.isEmpty()) return;
+			String url = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			String result = SecureOneRestLogin.write(url, "password/reset", "strAlsId", login).getString("data");
+			if ("true".equalsIgnoreCase(result)) {
+				org.json.JSONObject detail = SecureOneRestLogin.lookup(url, "user", "strAlsId", login);
+				ctx.put("AccountEmail_Secure", detail.getJSONObject("user").getString("email_add"));
+				ctx.put("IsResetPassword", "Yes");
 			}
-			
 		} catch (Exception e) {
-			LawyersUtils.populateError(ctx, "AccountEmail",
-					"Please contact 1-877-569-4111 for assistance");
+			LawyersUtils.populateError(ctx, "AccountEmail", "Please contact 1-877-569-4111 for assistance");
 			logger.error("Unable to reset password", e);
 		}
-		
 	}
-	
-	public static void updateSubproducerStatus(Context ctx)
-	{	
-		try	
-		{
-			String ProducerCode="";
-			String SubProducerAccess="";
-			String endPointUrl = null;
-			endPointUrl = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOne");
 
-			if (endPointUrl == null)
-				return;
-
-			SecureOneWSSoap11BindingStub bindingStub = new SecureOneWSSoap11BindingStub();
-			bindingStub._setProperty(bindingStub.ENDPOINT_ADDRESS_PROPERTY,endPointUrl);
-
-			ProducerCode=(String) ctx.get("ProducerCode");
-			SubProducerAccess=(String) ctx.get("SubProducerAccess");
-			
-				String result = bindingStub.updateSubProduerStatus(ProducerCode, SubProducerAccess);
-			
-			if(result.equalsIgnoreCase("true")){
-				logger.debug("Subproducer status updated");
-			}
-			else{
-				logger.warn("Subproducer status was not updated");
-			}
+	public static void updateSubproducerStatus(Context ctx) {
+		try {
+			String url = SystemProperties.getInstance().getString("appl." + ctx.getProject() + ".webserviceurl.SecureOneRest");
+			String result = SecureOneRestLogin.write(url, "producer/status",
+					"producerCode", ctx.get("ProducerCode").toString(),
+					"status", ctx.get("SubProducerAccess").toString()).getString("data");
+			if (!"true".equalsIgnoreCase(result)) logger.warn("Subproducer status was not updated: " + result);
+		} catch (Exception e) {
+			logger.error("Unable to update subproducer status", e);
 		}
-		catch(Exception e)
-		{
-			logger.error("Unexpected error", e);
-		}	
 	}
+
 
 }

@@ -772,7 +772,7 @@
                   <fo:table-cell>
                     <fo:block margin-top="1mm" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" font-weight="bold" font-size="10px">
                       &#160;&#160;
-                      AREA OF PRACTICE
+                      AREA OF PRACTICE 
                     </fo:block>
                   </fo:table-cell>
                 </fo:table-row>
@@ -1000,7 +1000,7 @@
          
          </xsl:if>
          
-         
+       
       
       <!--  <xsl:if test="response/isBeforeLitigation='N'">
                   <fo:block font-size="10px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" space-after="4mm">
@@ -1367,13 +1367,12 @@
         -->  
          
          
-            <xsl:if test="(response/isBeforeLitigation='N') and  (response/firm_freeform_01/data/IsAOPChange != 'N') ">
+            <!-- <xsl:if test="(response/isBeforeLitigation='N') and  (response/firm_freeform_01/data/IsAOPChange != 'N') "> -->
         
                   <fo:block font-size="10px" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" space-after="4mm">
                     <!-- Please complete the following plaintiff litigation on providing the approximate largest case size for the past fiscal year  for each area of the firm's
            		 		plaintiff litigation practice:   -->
-         
-           			   <fo:table margin-top="1mm">
+             			   <fo:table margin-top="1mm">
 							<fo:table-column column-width="70mm"/>
 							<fo:table-column column-width="25mm"/>
 							<fo:table-column column-width="65mm"/>
@@ -1733,7 +1732,7 @@
 							</fo:table-body>
 						</fo:table>
                 </fo:block>
-               </xsl:if>
+              <!--  </xsl:if> -->
          
           <fo:block>
             

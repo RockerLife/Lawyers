@@ -3283,10 +3283,11 @@
 		<rule id="isQuotationExpired5DaysAndInsured" expression="andCondition(isNot(isEqual(:StatusKey,6)),andCondition(call_rule(LawyersRule.isInsured),call_rule(LawyersRule.isQuotationExpired5Days)));"></rule>
 		
 		<rule id="validateCowbellQuote" expression="validateCowbellQuote(context);"/>
-		<rule id="validateCowbellQuotePDF" expression="isEqual(:CowbellQuoteResult,Sucesss);"/>
+		<rule id="validateCowbellQuoteUWStatus" expression="if(isEqual(:StatusKey,10)=>call_rule(LawyersRule.validateCowbellQuote)->isEqual(1,2));"/>
+		<rule id="validateCowbellQuotePDF" expression="isEqual(:StatusKey,10);"/>
 		<rule id="validateCowbellPolicyEffDate75Days" expression="isGreaterThan(daysdiff(:PolicyEffectiveDate,getTodaysDate()),75);"></rule>
-		<rule id="IsHideOtherAOPRule" expression="if(andCondition(isEqual(:StateCode,MA),isGreaterThan(daysdiff(:PolicyEffectiveDate,getLawyersPropertyFromPropertiesFiles(appl.LawyersIns.Massachusetts.otherAOP.hidden.date)),-1))=>assign(:IsHideOtherAOP,Y)->assign(:IsHideOtherAOP,N))"/>
-
+		<!-- <rule id="IsHideOtherAOPRule" expression="if(andCondition(isEqual(:StateCode,MA),isGreaterThan(daysdiff(:PolicyEffectiveDate,getLawyersPropertyFromPropertiesFiles(appl.LawyersIns.Massachusetts.otherAOP.hidden.date)),-1))=>assign(:IsHideOtherAOP,Y)->assign(:IsHideOtherAOP,N))"/> -->
+		<rule id="IsHideOtherAOPRule" expression="isEqual(1,2)"/>
 	</ruleset>
 	<ruleset name="SecureRule">
 		<rule id="isSecurityAns1Matched" expression="isEqual(:chlng_ans1_matched,Y);" />

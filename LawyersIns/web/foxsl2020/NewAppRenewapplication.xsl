@@ -757,7 +757,7 @@
                   <fo:table-cell>
                     <fo:block margin-top="1mm" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif;" font-weight="bold" font-size="10px">
                       &#160;&#160;
-                      AREA OF PRACTICE
+                      AREA OF PRACTICE  
                     </fo:block>
                   </fo:table-cell>
                 </fo:table-row>
